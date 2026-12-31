@@ -1,5 +1,9 @@
 # Novità / Changelog
 
+## 1.0.11
+- 🇮🇹 Percentuale della batteria al centro tra le due barre e simbolo della batteria a destra.
+- 🇬🇧 Battery percentage centred between the two bars, with a battery icon on the right.
+
 ## 1.0.10
 - 🇮🇹 Nuova opzione "Secondi": il colore dei secondi che avanzano si sceglie a parte. Percentuale della batteria a destra della barra, al posto del fulmine.
 - 🇬🇧 New "Secondi" option: the colour of the advancing seconds is chosen separately. Battery percentage to the right of the bar, replacing the lightning icon.

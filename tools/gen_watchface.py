@@ -106,10 +106,16 @@ def steps_gauge(x, y):
             + dots10(22, "clamp([STEP_PERCENT], 0, 100)") + "</Group>")
 
 def battery_gauge(x, y):
-    return (f'<Group name="G" x="{x}" y="{y}" width="148" height="18">' + launch("BATTERY_STATUS")
-            + dots10(0, "[BATTERY_PERCENT]")
-            + text(101, -3, 31, 22, TXT, 18, FG, tpl("%s", "[BATTERY_PERCENT]"), "END")
-            + text(132, -3, 16, 22, TXT, 18, FG, "%", "START") + "</Group>")      # fixed text: "%%" is undocumented
+    """Percentage centred between the two bars, then the battery bar and its icon."""
+    def value(num_w):        # centred by hand: "%" is fixed text, since "%%" in a Template is undocumented
+        left = 26 - (num_w + 14) / 2
+        return ('<Group name="G" x="-1" y="0" width="52" height="22">'
+                + text(round(left + num_w) - 32, 0, 32, 22, TXT, 18, FG, tpl("%s", "[BATTERY_PERCENT]"), "END")
+                + text(round(left + num_w) + 1, 0, 18, 22, TXT, 18, FG, "%", "START") + "</Group>")
+    return (f'<Group name="G" x="{x}" y="{y}" width="174" height="22">' + launch("BATTERY_STATUS")
+            + cond(0, 0, 52, 22, [("[BATTERY_PERCENT] >= 100", value(26)), ("[BATTERY_PERCENT] < 10", value(9))], value(18))
+            + '<Group name="G" x="52" y="3" width="122" height="18">' + dots10(0, "[BATTERY_PERCENT]")
+            + image(103, 0, 18, "ic_battery", FG, 200) + "</Group></Group>")
 
 def metric(cx, y, label, body_expr, zero=None, target=None):
     w = 88
@@ -201,8 +207,8 @@ def active():
     o.append(metric(180, my, "KM", f'numberFormat("0.00", [STEP_COUNT] * {STRIDE_KM})'))
     o.append(metric(270, my, "KCAL", f'numberFormat("0", [STEP_COUNT] * {KCAL_STEP})'))
     o.append(metric(360, my, "BPM", "[HEART_RATE]", zero="[HEART_RATE] <= 0", target="HEALTH_HEART_RATE"))
-    o.append(steps_gauge(82, 320))
-    o.append(battery_gauge(228, 320))
+    o.append(steps_gauge(77, 320))
+    o.append(battery_gauge(199, 317))
     for cx, ic, tg in ((144, "ic_phone", "PHONE"), (198, "ic_message", "MESSAGE"),
                        (252, "ic_music", "MUSIC_PLAYER"), (306, "ic_settings", "SETTINGS")):
         o.append(shortcut(cx, 350, ic, tg))

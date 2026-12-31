@@ -1,31 +1,29 @@
 ![Colori / Colours](https://github.com/Bozinsky2023/Puunto/raw/main/docs/colori.png)
 
+![Tacche e secondi / Ticks and seconds](https://github.com/Bozinsky2023/Puunto/raw/main/docs/tacche.png)
+
 ## 🇮🇹 Italiano
-**Il quadrante ora si chiama Puunto** (prima Punto). Grafica e funzioni non cambiano.
+Novità di **Puunto** rispetto alla 1.0.6:
 
-Se avevi la 1.0.5: installa questa versione, poi togli la vecchia con `adb uninstall com.puntowatch.watchface` e scegli di nuovo colori e widget.
+- **Formato 24 ore:** l'ora grande può essere in 12 o 24 ore
+- **Secondo fuso orario:** l'ora piccola può mostrare una città a scelta tra 42, utile quando sei all'estero
+- **Ghiera con tacche** e triangolo alle 12: i secondi avanzano sulle tacche sottili
+- **Colori indipendenti** per tacche principali, tacche secondarie e secondi
+- **Batteria:** percentuale al centro tra le due barre, simbolo della batteria a destra
 
-**Puunto** è un quadrante digitale a matrice di punti per Wear OS 4 e successivi.
+Installazione: scarica `Puunto-1.0.11.apk` e lancia `adb install -r Puunto-1.0.11.apk`. Dalla 1.0.6 si aggiorna direttamente. [Guida completa](https://github.com/Bozinsky2023/Puunto/blob/main/README.md#installazione)
 
-- Ora grande a punti, ora in 24 ore, data e secondi sul bordo
-- Passi, battito, obiettivo passi e batteria; km e kcal stimati dai passi
-- Scorciatoie a telefono, messaggi, musica e impostazioni
-- 2 widget personalizzabili e 10 combinazioni di colori
-- Versione ridotta per lo schermo sempre acceso
-
-Installazione: scarica `Puunto-1.0.6.apk` e lancia `adb install -r Puunto-1.0.6.apk`. [Guida completa](https://github.com/Bozinsky2023/Puunto/blob/main/README.md#installazione)
+Se hai ancora la 1.0.5, che si chiamava Punto, toglila con `adb uninstall com.puntowatch.watchface`.
 
 ## 🇬🇧 English
-**The watch face is now called Puunto** (formerly Punto). Look and features are unchanged.
+What's new in **Puunto** since 1.0.6 (labels on the watch are in Italian):
 
-If you had 1.0.5: install this version, then remove the old one with `adb uninstall com.puntowatch.watchface` and choose colours and widgets again.
+- **24-hour format:** the large clock can use 12 or 24-hour time
+- **Second time zone:** the small clock can show one of 42 cities, handy when travelling
+- **Tick bezel** with a triangle at 12: the seconds advance along the thin ticks
+- **Independent colours** for hour ticks, thin ticks and seconds
+- **Battery:** percentage centred between the two bars, battery icon on the right
 
-**Puunto** is a dot-matrix digital watch face for Wear OS 4 and later. Labels are in Italian.
+Install: download `Puunto-1.0.11.apk` and run `adb install -r Puunto-1.0.11.apk`. It updates 1.0.6 directly. [Full guide](https://github.com/Bozinsky2023/Puunto/blob/main/README.en.md#installation)
 
-- Large dotted clock, 24-hour clock, date, and seconds around the edge
-- Steps, heart rate, step goal and battery; km and kcal estimated from steps
-- Shortcuts to phone, messages, music and settings
-- 2 customisable widgets and 10 colour combinations
-- Reduced version for the always-on display
-
-Install: download `Puunto-1.0.6.apk` and run `adb install -r Puunto-1.0.6.apk`. [Full guide](https://github.com/Bozinsky2023/Puunto/blob/main/README.en.md#installation)
+If you still have 1.0.5, which was called Punto, remove it with `adb uninstall com.puntowatch.watchface`.

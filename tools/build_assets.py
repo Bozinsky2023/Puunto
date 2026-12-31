@@ -158,7 +158,7 @@ def icons():
     src, dst = os.path.join(ROOT, "assets", "icons"), os.path.join(RES, "drawable-nodpi")
     for name, svg, size in (("ic_phone", "call-fill", 56), ("ic_message", "chat_bubble-fill", 56),
                             ("ic_music", "music_note-fill", 56), ("ic_settings", "settings-fill", 56),
-                            ("ic_steps", "footprint-fill", 40)):
+                            ("ic_steps", "footprint-fill", 40), ("ic_battery", "battery_full-fill", 40)):
         s = open(os.path.join(src, svg + ".svg")).read().replace("<svg ", '<svg fill="#ffffff" ', 1)
         subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", os.path.join(dst, name + ".png")],
                        input=s.encode(), check=True)
