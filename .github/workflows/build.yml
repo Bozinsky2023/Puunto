@@ -6,11 +6,22 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Clone diretto: actions/checkout@v4 non riconosce i repository in formato SHA-256
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git -c http.extraheader="$auth" fetch --depth 1 origin "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
 
       - uses: actions/setup-java@v4
         with:
