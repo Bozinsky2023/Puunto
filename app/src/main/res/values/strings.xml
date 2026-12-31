@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Puunto</string>
     <string name="cfg_theme">Colori</string>
+    <string name="cfg_24h">Formato 24 ore</string>
     <string name="slot_left">In alto a sinistra</string>
     <string name="slot_right">In alto a destra</string>
     <string name="theme_mono">Bianco</string>

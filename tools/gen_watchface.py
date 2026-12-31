@@ -106,26 +106,43 @@ def pic(res, color, x=0, y=DIGIT_Y, w=DW, alpha=255):
     return (f'<PartImage x="{x}" y="{y}" width="{w}" height="{DH}" tintColor="{color}" alpha="{alpha}">'
             f'<Image resource="{res}"/></PartImage>')
 
-def big_time(color, off=False):
-    """12 h time made of images, so its size never depends on the text engine."""
+def by_format(h24, h12):
+    """Picks one of two bodies from the user's 12/24 h switch. Keep it small, and never inside a
+    ComplicationSlot: on Atlas Watch duplicated option content crashed the watch face."""
+    g = lambda b: f'<Group name="G" x="0" y="0" width="450" height="450">{b}</Group>'
+    return (f'<BooleanConfiguration id="use24h"><BooleanOption id="TRUE">{g(h24)}</BooleanOption>'
+            f'<BooleanOption id="FALSE">{g(h12)}</BooleanOption></BooleanConfiguration>')
+
+def big_digits(color, first, cases):
+    return "".join(cond(x, DIGIT_Y, DW, DH, c, dflt) for x, (c, dflt) in zip(DIGIT_X[first:], cases))
+
+def big_hours(color, h24):
+    """Large time is made of images, so its size never depends on the text engine."""
+    d = lambda n: pic(f"d{n}", color, y=0)
+    if h24:
+        tens, src = [("[HOUR_0_23] >= 20", d(2)), ("([HOUR_0_23] >= 10) && ([HOUR_0_23] < 20)", d(1))], "HOUR_0_23"
+    else:
+        tens, src = [("[HOUR_1_12] >= 10", d(1))], "HOUR_1_12"
+    return big_digits(color, 0, [(tens, d(0)), ([(f"([{src}] % 10) == {n}", d(n)) for n in range(9)], d(9))])
+
+def big_minutes(color, off=False):
     d = lambda n: pic(f"d{n}", color, y=0)
     tens = [(f"([MINUTE] >= {n*10}) && ([MINUTE] < {n*10+10})", d(n)) for n in range(5)]
-    unit = lambda src: [(f"([{src}] % 10) == {n}", d(n)) for n in range(9)]
-    cases = [([("[HOUR_1_12] >= 10", d(1))], d(0)), (unit("HOUR_1_12"), d(9)), (tens, d(5)), (unit("MINUTE"), d(9))]
+    units = [(f"([MINUTE] % 10) == {n}", d(n)) for n in range(9)]
     o = "".join(pic("d_off", color, x, alpha=30) for x in DIGIT_X) if off else ""
-    o += "".join(cond(x, DIGIT_Y, DW, DH, c, dflt) for x, (c, dflt) in zip(DIGIT_X, cases))
-    return o + pic("d_colon", color, 213, w=24)
+    return o + big_digits(color, 2, [(tens, d(5)), (units, d(9))]) + pic("d_colon", color, 213, w=24)
 
-def ampm(color):
-    t = lambda s: text(0, 0, 44, 20, TXT, 17, color, s)
-    return cond(203, 232, 44, 20, [("[AMPM_STATE] == 0", t("AM"))], t("PM"))
+def ampm(color, x=203, y=232, w=44, size=17):
+    t = lambda s: text(0, 0, w, 20, TXT, size, color, s)
+    return cond(x, y, w, 20, [("[AMPM_STATE] == 0", t("AM"))], t("PM"))
 
 def active():
     o = [seconds_ring(), f'<Group name="G" x="140" y="40" width="170" height="32">{launch("CALENDAR")}'
          + re.sub(r'x="(\d+)" y="40"', lambda m: f'x="{int(m[1]) - 140}" y="0"', date(FG, 40)) + "</Group>"]
-    o.append(clock(164, 88, 135, 38, "24", 36, AC))
-    o.append(big_time(FG, off=True))
-    o.append(ampm(AC))
+    o.append(big_minutes(FG, off=True))
+    # the small clock always shows the other format; AM/PM follows whichever is the 12 h one
+    o.append(by_format(big_hours(FG, True) + clock(150, 88, 135, 38, "12", 36, AC) + ampm(AC, 271, 105, 27, 15),
+                       big_hours(FG, False) + clock(164, 88, 135, 38, "24", 36, AC) + ampm(AC)))
     my = 263
     o.append(metric(90, my, "PASSI", "[STEP_COUNT]"))
     o.append(metric(180, my, "KM", f'numberFormat("0.00", [STEP_COUNT] * {STRIDE_KM})'))
@@ -139,7 +156,8 @@ def active():
     return "\n".join(o)
 
 def ambient():
-    return date("#FF8E9399", 84) + big_time("#FFB9BDC2") + ampm("#FF8E9399")
+    return date("#FF8E9399", 84) + big_minutes("#FFB9BDC2") + by_format(
+        big_hours("#FFB9BDC2", True), big_hours("#FFB9BDC2", False) + ampm("#FF8E9399"))
 
 def main():
     opts = "".join(f'<ColorOption id="{i}" displayName="@string/theme_{k}" colors="{b} {f} {a}"/>'
@@ -151,6 +169,7 @@ def main():
 <Metadata key="PREVIEW_TIME" value="22:48:36"/>
 <UserConfigurations>
 <ColorConfiguration id="themeColor" displayName="@string/cfg_theme" defaultValue="0">{opts}</ColorConfiguration>
+<BooleanConfiguration id="use24h" displayName="@string/cfg_24h" defaultValue="FALSE"/>
 </UserConfigurations>
 <Scene backgroundColor="#FF000000">
 <Group name="active" x="0" y="0" width="450" height="450" alpha="255">
@@ -171,7 +190,7 @@ def main():
     n = itertools.count(1)
     xml = re.sub(r'<Group name="G"', lambda m: f'<Group name="g{next(n)}"', xml)
     open(os.path.join(RES, "raw", "watchface.xml"), "w").write(xml)
-    s = {"app_name": "Puunto", "cfg_theme": "Colori", "slot_left": "In alto a sinistra", "slot_right": "In alto a destra"}
+    s = {"app_name": "Puunto", "cfg_theme": "Colori", "cfg_24h": "Formato 24 ore", "slot_left": "In alto a sinistra", "slot_right": "In alto a destra"}
     s.update({f"theme_{k}": v for k, v, *_ in THEMES})
     open(os.path.join(RES, "values", "strings.xml"), "w").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
         + "".join(f'    <string name="{k}">{v}</string>\n' for k, v in s.items()) + "</resources>\n")

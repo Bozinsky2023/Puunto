@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Small Watch Face Format renderer: draws the real watchface.xml with sample data.
 
-  python3 tools/render_preview.py out.png [--theme N] [--ambient] [--set STEP_COUNT=0 ...] [--now 22:48:36]
+  python3 tools/render_preview.py out.png [--theme N] [--ambient] [--h24] [--set STEP_COUNT=0 ...] [--now 22:48:36]
 """
 import argparse, math, os, re
 import xml.etree.ElementTree as ET
@@ -12,13 +12,13 @@ S = 3
 COMP = {"0": ("sun", "16:47"), "1": ("bell", "3")}
 
 class R:
-    def __init__(s, theme, ambient, data, now):
+    def __init__(s, theme, ambient, data, now, h24=False):
         s.root = ET.parse(os.path.join(RES, "raw", "watchface.xml")).getroot()
         opt = s.root.findall(".//ColorOption")[theme]
         s.colors = opt.get("colors").split()
-        s.amb, s.d, s.now = ambient, data, now
+        s.amb, s.d, s.now, s.h24 = ambient, data, now, h24
         h, m, sec = now
-        s.d.update(SECOND=sec, MINUTE=m, HOUR_1_12=h % 12 or 12, AMPM_STATE=1 if h >= 12 else 0)
+        s.d.update(SECOND=sec, MINUTE=m, HOUR_1_12=h % 12 or 12, HOUR_0_23=h, AMPM_STATE=1 if h >= 12 else 0)
 
     def col(s, c, a=255):
         m = re.fullmatch(r"\[CONFIGURATION\.themeColor\.(\d)\]", c)
@@ -59,6 +59,11 @@ class R:
             ex = {e.get("name"): e.text for e in el.find("Expressions")}
             pick = next((c for c in el.findall("Compare") if s.ev(ex[c.get("expression")])), el.find("Default"))
             for c in pick: s.draw(im, c, ox, oy, slot)
+            return
+        if el.tag == "BooleanConfiguration":
+            for o in el:
+                if (o.get("id") == "TRUE") == s.h24:
+                    for c in o: s.draw(im, c, ox, oy, slot)
             return
         L = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(L)
         if el.tag in ("Group", "Scene"):
@@ -121,9 +126,9 @@ def sample(kind, W):   # stand-ins for icons the system provides
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("out"); p.add_argument("--theme", type=int, default=0)
-    p.add_argument("--ambient", action="store_true"); p.add_argument("--set", nargs="*", default=[]); p.add_argument("--now", default="22:48:36")
+    p.add_argument("--ambient", action="store_true"); p.add_argument("--h24", action="store_true"); p.add_argument("--set", nargs="*", default=[]); p.add_argument("--now", default="22:48:36")
     p.add_argument("--size", type=int, default=450)
     o = p.parse_args()
     d = dict(STEP_COUNT=7420, STEP_PERCENT=74, HEART_RATE=68, BATTERY_PERCENT=82, DAY_OF_WEEK=5, DAY=31, MONTH=12)
     d.update({k: int(v) for k, v in (x.split("=") for x in o.set)})
-    R(o.theme, o.ambient, d, tuple(map(int, o.now.split(":")))).render(o.size).save(o.out)
+    R(o.theme, o.ambient, d, tuple(map(int, o.now.split(":"))), o.h24).render(o.size).save(o.out)

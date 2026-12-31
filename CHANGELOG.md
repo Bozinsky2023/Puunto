@@ -1,5 +1,9 @@
 # Novità / Changelog
 
+## 1.0.7
+- 🇮🇹 Nuova opzione "Formato 24 ore" per l'ora grande. L'ora piccola mostra l'altro formato.
+- 🇬🇧 New "Formato 24 ore" option for a 24-hour large clock. The small clock shows the other format.
+
 ## 1.0.6 (31/12/2026)
 - 🇮🇹 Il quadrante ora si chiama **Puunto** ovunque: sull'orologio, nei file e nell'identificativo dell'app (`com.puunto.watchface`). Grafica e funzioni non cambiano.
 - 🇬🇧 The watch face is now called **Puunto** everywhere: on the watch, in the files and in the app ID (`com.puunto.watchface`). Look and features are unchanged.

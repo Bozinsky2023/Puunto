@@ -10,7 +10,7 @@ A dot-matrix digital watch face for smartwatches running **Wear OS 4 or later**.
 
 ## What it shows
 
-- **Time:** large 12-hour clock with AM/PM, plus a smaller 24-hour clock
+- **Time:** large clock in 12 or 24-hour format, as you prefer; the small one shows the other format
 - **Seconds:** 60 dots around the edge that light up one by one
 - **Date:** weekday, day and month
 - **Activity:** steps, km, kcal and heart rate
@@ -62,7 +62,7 @@ The pictures are generated from the watch face file with sample data. Widget ico
 
 You need a computer with [ADB](https://developer.android.com/tools/adb), and the watch and computer on the same Wi-Fi network.
 
-1. Download `Puunto-1.0.6.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Download `Puunto-1.0.7.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. On the watch, open the device information in Settings and tap the build number 7 times. **Developer options** appears.
 3. In Developer options turn on **ADB debugging** and **Wireless debugging**, then choose to pair a new device.
 4. On the computer, using the address and code shown on the watch:
@@ -70,14 +70,14 @@ You need a computer with [ADB](https://developer.android.com/tools/adb), and the
    ```
    adb pair IP:PAIRING_PORT
    adb connect IP:PORT
-   adb install -r Puunto-1.0.6.apk
+   adb install -r Puunto-1.0.7.apk
    ```
 
 5. Press and hold the current watch face, scroll until you can add a new one, and pick **Puunto**.
 
 Menu names vary slightly between brands. It is a good idea to turn wireless debugging off when you are done.
 
-**Customise:** press and hold the watch face and open its settings to change **Colori** (colours) and the widgets.
+**Customise:** press and hold the watch face and open its settings to change **Colori** (colours), **Formato 24 ore** (24-hour format) and the widgets.
 
 **Uninstall:** `adb uninstall com.puunto.watchface`
 
@@ -93,7 +93,11 @@ Menu names vary slightly between brands. It is a good idea to turn wireless debu
 
 **An icon does nothing.** Your watch may not have an app for that function.
 
-**Can the large clock use 24-hour time, or the labels another language?** Not yet: the large clock is 12-hour and the labels are in Italian.
+**How do I switch between 12 and 24-hour time?** Turn on **Formato 24 ore** in the watch face settings. The small clock then switches to 12-hour time with AM/PM.
+
+<img src="docs/24-ore.png" width="260" alt="The watch face with the large clock in 24-hour format">
+
+**Can the labels be in another language?** Not yet: they are in Italian.
 
 **Which watches does it work on?** It has been tested on a watch with a round 466×466 pixel display. It requires Wear OS 4 (Android 13, API 33) or later.
 
