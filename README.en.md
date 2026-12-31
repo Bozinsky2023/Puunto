@@ -1,10 +1,10 @@
-# Punto
+# Puunto
 
 [Italiano](README.md) · **English**
 
 A dot-matrix digital watch face for smartwatches running **Wear OS 4 or later**.
 
-<p align="center"><img src="docs/preview.png" width="360" alt="The Punto watch face in the White theme"></p>
+<p align="center"><img src="docs/preview.png" width="360" alt="The Puunto watch face in the White theme"></p>
 
 **[Download the latest version](https://github.com/Bozinsky2023/Puunto/releases/latest)** · [Installation](#installation) · [Colours](#colours) · [Changelog](CHANGELOG.md)
 
@@ -62,7 +62,7 @@ The pictures are generated from the watch face file with sample data. Widget ico
 
 You need a computer with [ADB](https://developer.android.com/tools/adb), and the watch and computer on the same Wi-Fi network.
 
-1. Download `Punto-1.0.5.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Download `Puunto-1.0.6.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. On the watch, open the device information in Settings and tap the build number 7 times. **Developer options** appears.
 3. In Developer options turn on **ADB debugging** and **Wireless debugging**, then choose to pair a new device.
 4. On the computer, using the address and code shown on the watch:
@@ -70,16 +70,16 @@ You need a computer with [ADB](https://developer.android.com/tools/adb), and the
    ```
    adb pair IP:PAIRING_PORT
    adb connect IP:PORT
-   adb install -r Punto-1.0.5.apk
+   adb install -r Puunto-1.0.6.apk
    ```
 
-5. Press and hold the current watch face, scroll until you can add a new one, and pick **Punto**.
+5. Press and hold the current watch face, scroll until you can add a new one, and pick **Puunto**.
 
 Menu names vary slightly between brands. It is a good idea to turn wireless debugging off when you are done.
 
 **Customise:** press and hold the watch face and open its settings to change **Colori** (colours) and the widgets.
 
-**Uninstall:** `adb uninstall com.puntowatch.watchface`
+**Uninstall:** `adb uninstall com.puunto.watchface`
 
 ## FAQ
 
@@ -87,7 +87,9 @@ Menu names vary slightly between brands. It is a good idea to turn wireless debu
 
 **Heart rate shows "--".** The watch has no reading yet: put it on and wait a moment.
 
-**I still see the old version after an update.** Switch to another watch face, then back to Punto.
+**I still see the old version after an update.** Switch to another watch face, then back to Puunto.
+
+**I already installed 1.0.5, which was called Punto.** From 1.0.6 the watch face is called Puunto, and the watch treats it as a new app. Install Puunto, then remove the old one with `adb uninstall com.puntowatch.watchface`. Colours and widgets need to be chosen again.
 
 **An icon does nothing.** Your watch may not have an app for that function.
 
@@ -118,22 +120,22 @@ The watch face consists only of resources in [Watch Face Format](https://develop
 python3 tools/gen_watchface.py
 python3 tools/render_preview.py app/src/main/res/drawable-nodpi/preview.png
 python3 tools/apkbuild.py app/src/main build/unsigned.apk
-PUNTO_KEYSTORE_PASSWORD=... python3 tools/apksign.py sign build/unsigned.apk build/Punto.apk your-key.p12 alias
+PUUNTO_KEYSTORE_PASSWORD=... python3 tools/apksign.py sign build/unsigned.apk build/Puunto.apk your-key.p12 alias
 ```
 
 **Adding a colour:** append a line to `THEMES` in `tools/gen_watchface.py` (name, background, digits, accent) and its English name in `tools/render_gallery.py`.
 
 **Beware of large text:** on a real watch, text at size 117 was shrunk to about a third. That is why the clock digits are images.
 
-**Publishing a release:** raise `versionCode` and `versionName` in `app/build.gradle.kts` and `tools/apkbuild.py`, put the signed APK in `release/Punto-<version>.apk`, update `release/NOTE.md` and push to `main`. GitHub creates the tag and the release. Never commit the signing key.
+**Publishing a release:** raise `versionCode` and `versionName` in `app/build.gradle.kts` and `tools/apkbuild.py`, put the signed APK in `release/Puunto-<version>.apk`, update `release/NOTE.md` and push to `main`. GitHub creates the tag and the release. Never commit the signing key.
 
 Reports and suggestions are welcome in [Issues](https://github.com/Bozinsky2023/Puunto/issues): please include the watch model, Wear OS version and, if possible, a screenshot.
 
 ## Licences
 
 - Code: [GPL-3.0](LICENSE)
-- Dot digits and "Punto Matrix" font: original to this project, GPL-3.0
-- "Punto Text" font: derived from Barlow, [SIL OFL 1.1](FONT-LICENSE-OFL.txt)
+- Dot digits and "Puunto Matrix" font: original to this project, GPL-3.0
+- "Puunto Text" font: derived from Barlow, [SIL OFL 1.1](FONT-LICENSE-OFL.txt)
 - Icons: Google Material Symbols, [Apache 2.0](assets/icons/LICENSE-Apache-2.0.txt)
 
 "Suunto" is a trademark of its owner. The "Stile Suunto" theme only echoes its colours: this project is not affiliated with or endorsed by Suunto.

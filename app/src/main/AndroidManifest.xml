@@ -15,7 +15,7 @@
             android:value="@integer/wff_version" />
         <property
             android:name="com.google.wear.watchface.format.publisher"
-            android:value="Punto" />
+            android:value="Puunto" />
     </application>
 
 </manifest>

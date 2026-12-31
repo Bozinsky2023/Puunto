@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Punto - minimal, dependency-free APK builder for resource-only
+Puunto - minimal, dependency-free APK builder for resource-only
 Watch Face Format (WFF) apps.  It replaces aapt2 + zipalign for this
 project when the Android SDK is not available.
 
-  python3 tools/apkbuild.py app/src/main out/punto-unsigned.apk
+  python3 tools/apkbuild.py app/src/main out/puunto-unsigned.apk
 
 Produces: binary AndroidManifest.xml, resources.arsc, compiled res/xml,
 raw/font/drawable files, 4-byte aligned, all entries STORED.
@@ -13,9 +13,9 @@ raw/font/drawable files, 4-byte aligned, all entries STORED.
 import os, re, struct, sys, zlib
 import xml.etree.ElementTree as ET
 
-PACKAGE = "com.puntowatch.watchface"
-VERSION_CODE = 6
-VERSION_NAME = "1.0.5"
+PACKAGE = "com.puunto.watchface"
+VERSION_CODE = 7
+VERSION_NAME = "1.0.6"
 MIN_SDK = 33
 TARGET_SDK = 33
 ANDROID_NS = "http://schemas.android.com/apk/res/android"

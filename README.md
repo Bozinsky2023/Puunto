@@ -1,10 +1,10 @@
-# Punto
+# Puunto
 
 **Italiano** · [English](README.en.md)
 
 Quadrante digitale a matrice di punti per smartwatch con **Wear OS 4 o successivo**.
 
-<p align="center"><img src="docs/preview.png" width="360" alt="Il quadrante Punto con il tema Bianco"></p>
+<p align="center"><img src="docs/preview.png" width="360" alt="Il quadrante Puunto con il tema Bianco"></p>
 
 **[Scarica l'ultima versione](https://github.com/Bozinsky2023/Puunto/releases/latest)** · [Installazione](#installazione) · [Colori](#colori) · [Novità](CHANGELOG.md)
 
@@ -60,7 +60,7 @@ Le immagini sono generate dal file del quadrante con dati di esempio. Le icone d
 
 Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e orologio e computer sulla stessa rete Wi-Fi.
 
-1. Scarica `Punto-1.0.5.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Scarica `Puunto-1.0.6.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. Sull'orologio apri le informazioni sul dispositivo nelle Impostazioni e tocca 7 volte il numero di build. Compaiono le **Opzioni sviluppatore**.
 3. Nelle Opzioni sviluppatore attiva **Debug ADB** e **Debug wireless**, poi scegli l'associazione di un nuovo dispositivo.
 4. Sul computer, con l'indirizzo e il codice mostrati dall'orologio:
@@ -68,16 +68,16 @@ Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e oro
    ```
    adb pair IP:PORTA_ASSOCIAZIONE
    adb connect IP:PORTA
-   adb install -r Punto-1.0.5.apk
+   adb install -r Puunto-1.0.6.apk
    ```
 
-5. Tieni premuto il quadrante attuale, scorri fino ad aggiungerne uno nuovo e scegli **Punto**.
+5. Tieni premuto il quadrante attuale, scorri fino ad aggiungerne uno nuovo e scegli **Puunto**.
 
 I nomi delle voci cambiano un po' da una marca all'altra. Finito, conviene disattivare il debug wireless.
 
 **Personalizzare:** tieni premuto il quadrante e apri la personalizzazione per cambiare **Colori** e widget.
 
-**Disinstallare:** `adb uninstall com.puntowatch.watchface`
+**Disinstallare:** `adb uninstall com.puunto.watchface`
 
 ## Domande frequenti
 
@@ -85,7 +85,9 @@ I nomi delle voci cambiano un po' da una marca all'altra. Finito, conviene disat
 
 **Il battito mostra "--".** L'orologio non ha ancora una misura: indossalo e attendi qualche istante.
 
-**Dopo un aggiornamento vedo ancora la versione vecchia.** Passa a un altro quadrante e poi torna su Punto.
+**Dopo un aggiornamento vedo ancora la versione vecchia.** Passa a un altro quadrante e poi torna su Puunto.
+
+**Avevo già installato la 1.0.5, che si chiamava Punto.** Dalla 1.0.6 il quadrante si chiama Puunto e per l'orologio è un'app nuova. Installa Puunto, poi togli la vecchia con `adb uninstall com.puntowatch.watchface`. Colori e widget vanno scelti di nuovo.
 
 **Un'icona non apre nulla.** Sull'orologio può mancare un'app per quella funzione.
 
@@ -116,22 +118,22 @@ Il quadrante è fatto di sole risorse in [Watch Face Format](https://developer.a
 python3 tools/gen_watchface.py
 python3 tools/render_preview.py app/src/main/res/drawable-nodpi/preview.png
 python3 tools/apkbuild.py app/src/main build/unsigned.apk
-PUNTO_KEYSTORE_PASSWORD=... python3 tools/apksign.py sign build/unsigned.apk build/Punto.apk tua-chiave.p12 alias
+PUUNTO_KEYSTORE_PASSWORD=... python3 tools/apksign.py sign build/unsigned.apk build/Puunto.apk tua-chiave.p12 alias
 ```
 
 **Aggiungere un colore:** aggiungi una riga in fondo a `THEMES` in `tools/gen_watchface.py` (nome, sfondo, cifre, accento) e il nome inglese in `tools/render_gallery.py`.
 
 **Attenzione al testo grande:** su un orologio reale un testo di dimensione 117 veniva rimpicciolito a circa un terzo. Per questo le cifre dell'ora sono immagini.
 
-**Pubblicare una release:** aumenta `versionCode` e `versionName` in `app/build.gradle.kts` e in `tools/apkbuild.py`, metti l'APK firmato in `release/Punto-<versione>.apk`, aggiorna `release/NOTE.md` e fai push su `main`. GitHub crea tag e release. La chiave di firma non va mai caricata nel repository.
+**Pubblicare una release:** aumenta `versionCode` e `versionName` in `app/build.gradle.kts` e in `tools/apkbuild.py`, metti l'APK firmato in `release/Puunto-<versione>.apk`, aggiorna `release/NOTE.md` e fai push su `main`. GitHub crea tag e release. La chiave di firma non va mai caricata nel repository.
 
 Segnalazioni e proposte sono benvenute nelle [Issues](https://github.com/Bozinsky2023/Puunto/issues): indica modello dell'orologio, versione di Wear OS e, se puoi, uno screenshot.
 
 ## Licenze
 
 - Codice: [GPL-3.0](LICENSE)
-- Cifre a punti e font "Punto Matrix": originali di questo progetto, GPL-3.0
-- Font "Punto Text": derivato da Barlow, [SIL OFL 1.1](FONT-LICENSE-OFL.txt)
+- Cifre a punti e font "Puunto Matrix": originali di questo progetto, GPL-3.0
+- Font "Puunto Text": derivato da Barlow, [SIL OFL 1.1](FONT-LICENSE-OFL.txt)
 - Icone: Material Symbols di Google, [Apache 2.0](assets/icons/LICENSE-Apache-2.0.txt)
 
 "Suunto" è un marchio del rispettivo titolare. Il tema "Stile Suunto" ne richiama solo i colori: il progetto non è affiliato a Suunto né approvato da Suunto.

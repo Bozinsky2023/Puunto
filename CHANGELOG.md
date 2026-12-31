@@ -1,8 +1,12 @@
 # Novità / Changelog
 
+## 1.0.6 (31/12/2026)
+- 🇮🇹 Il quadrante ora si chiama **Puunto** ovunque: sull'orologio, nei file e nell'identificativo dell'app (`com.puunto.watchface`). Grafica e funzioni non cambiano.
+- 🇬🇧 The watch face is now called **Puunto** everywhere: on the watch, in the files and in the app ID (`com.puunto.watchface`). Look and features are unchanged.
+
 ## 1.0.5 (31/12/2026)
-- 🇮🇹 Prima versione pubblicata. Tema oliva schiarito fino a quasi bianco ("Oliva chiarissimo").
-- 🇬🇧 First published version. Olive theme faded to near white ("Oliva chiarissimo").
+- 🇮🇹 Prima versione pubblicata, con il nome Punto. Tema oliva schiarito fino a quasi bianco ("Oliva chiarissimo").
+- 🇬🇧 First published version, under the name Punto. Olive theme faded to near white ("Oliva chiarissimo").
 
 ## Versioni di prova, non pubblicate / Unpublished test versions
 

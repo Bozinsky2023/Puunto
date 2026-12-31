@@ -30,11 +30,11 @@ jobs:
         run: |
           set -euo pipefail
           version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          apk="release/Punto-$version.apk"
+          apk="release/Puunto-$version.apk"
           test -f "$apk"
           if gh release view "v$version" >/dev/null 2>&1; then
             echo "La release v$version esiste gia"; exit 0
           fi
-          (cd release && sha256sum "Punto-$version.apk" > "Punto-$version.apk.sha256")
+          (cd release && sha256sum "Puunto-$version.apk" > "Puunto-$version.apk.sha256")
           gh release create "v$version" "$apk" "$apk.sha256" \
-            --target "$GITHUB_REF_NAME" --title "Punto $version" --notes-file release/NOTE.md
+            --target "$GITHUB_REF_NAME" --title "Puunto $version" --notes-file release/NOTE.md

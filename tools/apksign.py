@@ -5,7 +5,7 @@ APK Signature Scheme v2 signer (RSA-2048, SHA-256) + verifier.
   python3 tools/apksign.py sign   in.apk out.apk keystore.p12 alias
   python3 tools/apksign.py verify out.apk
 
-The keystore password is read from the env var PUNTO_KEYSTORE_PASSWORD.
+The keystore password is read from the env var PUUNTO_KEYSTORE_PASSWORD.
 """
 import hashlib, os, struct, sys
 from cryptography.hazmat.primitives import hashes, serialization
@@ -37,7 +37,7 @@ def chunked_digest(sections):
     return hashlib.sha256(b"\x5a" + struct.pack("<I", len(digests)) + b"".join(digests)).digest()
 
 def sign(inp, out, ks, alias):
-    pw = os.environ["PUNTO_KEYSTORE_PASSWORD"].encode()
+    pw = os.environ["PUUNTO_KEYSTORE_PASSWORD"].encode()
     key, cert, _ = pkcs12.load_key_and_certificates(open(ks, "rb").read(), pw)
     data = open(inp, "rb").read()
     eocd, cd_off, cd_size = find_eocd(data)

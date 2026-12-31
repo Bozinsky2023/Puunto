@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Builds the fonts and icons.
 
-  punto_matrix.ttf : original dot-matrix font (this project). One em = 8 dot
+  puunto_matrix.ttf : original dot-matrix font (this project). One em = 8 dot
                      pitches; glyph dots fill rows 0..6. '#' and '|' are the
                      "all dots" glyphs used for the unlit matrix.
   d0..d9, d_colon, d_off (PNG) : large time digits on an 11x15 grid, every stroke
                      3 dots wide. Images, not text: Wear OS shrank text this large.
-  punto_text.ttf   : Barlow Semi Condensed SemiBold (SIL OFL 1.1), converted.
+  puunto_text.ttf   : Barlow Semi Condensed SemiBold (SIL OFL 1.1), converted.
 
   python3 tools/build_assets.py <barlow latin 600 .woff2>
 """
@@ -93,7 +93,7 @@ def matrix(out):
     g = fb.font["glyf"]
     fb.setupHorizontalMetrics({n: (w, getattr(g[n], "xMin", 0) if g[n].numberOfContours else 0) for n, (w, _) in metrics.items()})
     fb.setupHorizontalHeader(ascent=750, descent=-50)
-    fb.setupNameTable({"familyName": "Punto Matrix", "styleName": "Regular"})
+    fb.setupNameTable({"familyName": "Puunto Matrix", "styleName": "Regular"})
     fb.setupOS2(sTypoAscender=750, sTypoDescender=-50, sTypoLineGap=0, usWinAscent=750, usWinDescent=50)
     fb.setupPost(); fb.save(out)
 
@@ -127,11 +127,11 @@ def icons():
                        input=s.encode(), check=True)
 
 if __name__ == "__main__":
-    matrix(os.path.join(RES, "font", "punto_matrix.ttf"))
+    matrix(os.path.join(RES, "font", "puunto_matrix.ttf"))
     digit_images()
     f = TTFont(sys.argv[1]); f.flavor = None
     for r in f["name"].names:                 # rename: converted copy
-        if r.nameID in (1, 4, 16): f["name"].setName("Punto Text", r.nameID, r.platformID, r.platEncID, r.langID)
-        if r.nameID == 6: f["name"].setName("PuntoText-SemiBold", 6, r.platformID, r.platEncID, r.langID)
-    f.save(os.path.join(RES, "font", "punto_text.ttf"))
+        if r.nameID in (1, 4, 16): f["name"].setName("Puunto Text", r.nameID, r.platformID, r.platEncID, r.langID)
+        if r.nameID == 6: f["name"].setName("PuuntoText-SemiBold", 6, r.platformID, r.platEncID, r.langID)
+    f.save(os.path.join(RES, "font", "puunto_text.ttf"))
     icons()

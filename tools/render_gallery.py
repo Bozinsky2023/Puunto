@@ -15,7 +15,7 @@ def face(i, ambient=False):
 
 def main():
     os.makedirs(os.path.join(DOCS, "colori"), exist_ok=True)
-    f1, f2 = (ImageFont.truetype(os.path.join(RES, "font", "punto_text.ttf"), s) for s in (34, 26))
+    f1, f2 = (ImageFont.truetype(os.path.join(RES, "font", "puunto_text.ttf"), s) for s in (34, 26))
     cols, cw, ch = 5, 490, 570
     sheet = Image.new("RGB", (cols * cw, 2 * ch + 20), "#23262A"); d = ImageDraw.Draw(sheet)
     for i, (key, it, *_) in enumerate(THEMES):
