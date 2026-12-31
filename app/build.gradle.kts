@@ -28,7 +28,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = if (System.getenv("PUNTO_KEYSTORE_PASSWORD") != null)
+            signingConfig = if (!System.getenv("PUNTO_KEYSTORE_PASSWORD").isNullOrEmpty())
                 signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
