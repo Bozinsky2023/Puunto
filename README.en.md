@@ -11,10 +11,10 @@ A dot-matrix digital watch face for smartwatches running **Wear OS 4 or later**.
 ## What it shows
 
 - **Time:** large clock in 12 or 24-hour format, as you prefer; the small one shows the other format or a second time zone
-- **Bezel:** hour ticks with a triangle at 12; the thin ticks light up as the seconds pass
+- **Bezel:** hour ticks with a triangle at 12; the thin ticks change colour as the seconds pass
 - **Date:** weekday, day and month
 - **Activity:** steps, km, kcal and heart rate
-- **10-dot bars:** step goal and battery
+- **10-dot bars:** step goal and battery, with the percentage beside it
 - **Two widgets** (complications) at the top, chosen from those on your watch
 - **Always-on display:** a reduced version with time and date
 
@@ -56,11 +56,11 @@ Ten combinations, selectable on the watch itself. Tick colours are chosen separa
 
 </details>
 
-### Ticks
+### Ticks and seconds
 
-**Tacche principali** (hours and triangle) and **Tacche secondarie** (seconds) each have their own colour: Original (*Originale*), White (*Bianco*), Coral (*Corallo*), Amber (*Ambra*), Aquamarine (*Acquamarina*), Turquoise (*Turchese*), Night red (*Rosso notte*), Ice (*Ghiaccio*), Black, for the Light theme (*Nero (tema Chiaro)*), Suunto style (*Stile Suunto*), Palest olive (*Oliva chiarissimo*).
+**Tacche principali** (hours and triangle), **Tacche secondarie** (thin ticks) and **Secondi** (the colour that advances over the thin ticks) are each chosen on their own: Original (*Originale*), White (*Bianco*), Coral (*Corallo*), Amber (*Ambra*), Aquamarine (*Acquamarina*), Turquoise (*Turchese*), Night red (*Rosso notte*), Ice (*Ghiaccio*), Black, for the Light theme (*Nero (tema Chiaro)*), Suunto style (*Stile Suunto*), Palest olive (*Oliva chiarissimo*). "Original" applies to ticks only. To see the seconds advance, pick a colour different from the thin ticks.
 
-![Examples of tick colours, hour ticks + thin ticks](docs/tacche.png)
+![Examples of tick colours, hour ticks + thin ticks + seconds](docs/tacche.png)
 
 The pictures are generated from the watch face file with sample data. Widget icons may differ from one watch to another.
 
@@ -68,7 +68,7 @@ The pictures are generated from the watch face file with sample data. Widget ico
 
 You need a computer with [ADB](https://developer.android.com/tools/adb), and the watch and computer on the same Wi-Fi network.
 
-1. Download `Puunto-1.0.9.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Download `Puunto-1.0.10.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. On the watch, open the device information in Settings and tap the build number 7 times. **Developer options** appears.
 3. In Developer options turn on **ADB debugging** and **Wireless debugging**, then choose to pair a new device.
 4. On the computer, using the address and code shown on the watch:
@@ -76,14 +76,14 @@ You need a computer with [ADB](https://developer.android.com/tools/adb), and the
    ```
    adb pair IP:PAIRING_PORT
    adb connect IP:PORT
-   adb install -r Puunto-1.0.9.apk
+   adb install -r Puunto-1.0.10.apk
    ```
 
 5. Press and hold the current watch face, scroll until you can add a new one, and pick **Puunto**.
 
 Menu names vary slightly between brands. It is a good idea to turn wireless debugging off when you are done.
 
-**Customise:** press and hold the watch face and open its settings to change **Colori** (colours), **Tacche principali** (hour ticks), **Tacche secondarie** (thin ticks), **Formato 24 ore** (24-hour format), **Secondo fuso orario** (second time zone) and the widgets.
+**Customise:** press and hold the watch face and open its settings to change **Colori** (colours), **Tacche principali** (hour ticks), **Tacche secondarie** (thin ticks), **Secondi** (seconds), **Formato 24 ore** (24-hour format), **Secondo fuso orario** (second time zone) and the widgets.
 
 **Uninstall:** `adb uninstall com.puunto.watchface`
 

@@ -16,6 +16,7 @@ def face(i, ambient=False):
 def main():
     os.makedirs(os.path.join(DOCS, "colori"), exist_ok=True)
     f1, f2 = (ImageFont.truetype(os.path.join(RES, "font", "puunto_text.ttf"), s) for s in (34, 26))
+    f3, f4 = (ImageFont.truetype(os.path.join(RES, "font", "puunto_text.ttf"), s) for s in (26, 21))
     cols, cw, ch = 5, 490, 570
     sheet = Image.new("RGB", (cols * cw, 2 * ch + 20), "#23262A"); d = ImageDraw.Draw(sheet)
     for i, (key, it, *_) in enumerate(THEMES):
@@ -26,13 +27,13 @@ def main():
         d.text((x + cw / 2, y + 514), EN[key], font=f2, fill="#A9AFB5", anchor="mm")
     sheet.save(os.path.join(DOCS, "colori.png"), optimize=True)
     W = Image.new("RGB", (3 * cw, 2 * ch + 20), "#23262A"); d = ImageDraw.Draw(W)      # tick colour examples
-    for i, (th, a, b) in enumerate(((0, 0, 0), (0, 2, 1), (3, 4, 4), (6, 1, 7), (7, 8, 2), (8, 1, 9))):
-        im = R(th, False, dict(DATA), (22, 48, 36), main=a, minor=b).render(450)
+    for i, (th, a, b, c) in enumerate(((0, 0, 0, 1), (0, 1, 0, 2), (3, 1, 9, 4), (6, 7, 9, 1), (7, 8, 7, 2), (8, 1, 0, 9))):
+        im = R(th, False, dict(DATA), (22, 48, 36), main=a, minor=b, seconds=c).render(450)
         x, y = i % 3 * cw, i // 3 * ch + 20
         W.paste(im, (x + 20, y), im)
         for j, col in ((1, "#F4F4F0"), (2, "#A9AFB5")):
-            d.text((x + cw / 2, y + 446 + 34 * j), f"{TICKS[a][j]} + {TICKS[b][j]}".replace(" (tema Chiaro)", "").replace(", for the Light theme", ""),
-                   font=(f1 if j == 1 else f2), fill=col, anchor="mm")
+            d.text((x + cw / 2, y + 446 + 34 * j), f"{TICKS[a][j]} + {TICKS[b][j]} + {TICKS[c][j]}".replace(" (tema Chiaro)", "").replace(", for the Light theme", ""),
+                   font=(f3 if j == 1 else f4), fill=col, anchor="mm")
     W.save(os.path.join(DOCS, "tacche.png"), optimize=True)
     face(0, True).save(os.path.join(DOCS, "always-on.png"), optimize=True)
 

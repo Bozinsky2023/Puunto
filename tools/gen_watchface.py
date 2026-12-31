@@ -24,7 +24,7 @@ TICKS = [("orig", "Originale", "Original", None), ("white", "Bianco", "White", "
          ("red", "Rosso notte", "Night red", "#FFFF5A4F"), ("ice", "Ghiaccio", "Ice", "#FF6FB4FF"),
          ("black", "Nero (tema Chiaro)", "Black, for the Light theme", "#FF16181A"),
          ("suunto", "Stile Suunto", "Suunto style", "#FF147EAB"), ("olive", "Oliva chiarissimo", "Palest olive", "#FFF0F3DC")]
-ORIG_MAIN, ORIG_MINOR = "#FFA4A4A4", "#FF585858"
+ORIG_MAIN, ORIG_MINOR = "#FFA4A4A4", "#FF343434"
 # sigla, nome, nome inglese, fuso IANA (l'ora legale la gestisce il sistema)
 ZONES = [("ROM", "Roma", "Rome", "Europe/Rome"), ("UTC", "UTC", "UTC", "Etc/UTC"),
          ("ANC", "Anchorage", "Anchorage", "America/Anchorage"), ("ATH", "Atene", "Athens", "Europe/Athens"),
@@ -83,23 +83,33 @@ def date(color, y):
             + cond(246, y, 54, 30, [(f"[MONTH] == {i+1}", m(MON[i])) for i in range(11)], m(MON[11])))
 
 def bezel():
-    """Two tinted layers. An arc in the background colour dims the minor ticks of the seconds
-    still to come (two ticks per second); the hour ticks are drawn above it, always at full colour."""
-    layer = lambda res, cfg: (f'<PartImage x="0" y="0" width="450" height="450" tintColor="[CONFIGURATION.{cfg}.0]">'
+    """Ring of minor ticks in their own colour, an arc in the seconds colour that grows over it, then
+    the background-coloured mask with the ticks cut out, and the hour ticks on top."""
+    arc = lambda cfg, end, tr="": (f'<Arc centerX="225" centerY="225" width="426" height="426" startAngle="0.3" endAngle="{end}">'
+                                   f'{tr}<Stroke color="[CONFIGURATION.{cfg}.0]" thickness="17"/></Arc>')
+    layer = lambda res, col: (f'<PartImage x="0" y="0" width="450" height="450" tintColor="{col}">'
                               f'<Image resource="{res}"/></PartImage>')
-    veil = (f'<PartDraw x="0" y="0" width="450" height="450" alpha="190"><Arc centerX="225" centerY="225" width="426" '
-            f'height="426" startAngle="6" endAngle="360"><Transform target="startAngle" value="[SECOND] * 6 + 6"/>'
-            f'<Stroke color="{BG}" thickness="18"/></Arc></PartDraw>')
-    return layer("ticks_minor", "minorColor") + veil + layer("ticks_main", "mainColor")
+    part = lambda b: f'<PartDraw x="0" y="0" width="450" height="450">{b}</PartDraw>'
+    return (part(arc("minorColor", 359.7))
+            + part(arc("secondsColor", 5.7, '<Transform target="endAngle" value="[SECOND] * 6 + 5.7"/>'))
+            + layer("ticks_mask", BG) + layer("ticks_main", "[CONFIGURATION.mainColor.0]"))
 
-def gauge(x, y, icon, percent, target):
-    """Icon + 10 dots; the veil slides right as the value grows."""
+def dots10(x, percent):
+    """10 dots; the veil slides right as the value grows."""
     dots = "".join(f'<Ellipse x="{i*10+1}" y="5" width="7" height="7"><Fill color="{AC}"/></Ellipse>' for i in range(10))
-    veil = (f'<PartDraw x="22" y="0" width="100" height="17" alpha="190"><Rectangle x="0" y="0" width="100" height="17">'
+    veil = (f'<PartDraw x="{x}" y="0" width="100" height="17" alpha="190"><Rectangle x="0" y="0" width="100" height="17">'
             f'<Transform target="x" value="round({percent} / 10) * 10"/><Fill color="{BG}"/></Rectangle></PartDraw>')
-    lay = f'<PartDraw x="22" y="0" width="100" height="17">{dots}</PartDraw>' + veil
-    return (f'<Group name="G" x="{x}" y="{y}" width="122" height="18">' + (launch(target) if target else "")
-            + image(0, 0, 18, icon, FG, 200) + lay + "</Group>")
+    return f'<PartDraw x="{x}" y="0" width="100" height="17">{dots}</PartDraw>' + veil
+
+def steps_gauge(x, y):
+    return (f'<Group name="G" x="{x}" y="{y}" width="122" height="18">' + image(0, 0, 18, "ic_steps", FG, 200)
+            + dots10(22, "clamp([STEP_PERCENT], 0, 100)") + "</Group>")
+
+def battery_gauge(x, y):
+    return (f'<Group name="G" x="{x}" y="{y}" width="148" height="18">' + launch("BATTERY_STATUS")
+            + dots10(0, "[BATTERY_PERCENT]")
+            + text(101, -3, 31, 22, TXT, 18, FG, tpl("%s", "[BATTERY_PERCENT]"), "END")
+            + text(132, -3, 16, 22, TXT, 18, FG, "%", "START") + "</Group>")      # fixed text: "%%" is undocumented
 
 def metric(cx, y, label, body_expr, zero=None, target=None):
     w = 88
@@ -191,8 +201,8 @@ def active():
     o.append(metric(180, my, "KM", f'numberFormat("0.00", [STEP_COUNT] * {STRIDE_KM})'))
     o.append(metric(270, my, "KCAL", f'numberFormat("0", [STEP_COUNT] * {KCAL_STEP})'))
     o.append(metric(360, my, "BPM", "[HEART_RATE]", zero="[HEART_RATE] <= 0", target="HEALTH_HEART_RATE"))
-    o.append(gauge(93, 320, "ic_steps", "clamp([STEP_PERCENT], 0, 100)", None))
-    o.append(gauge(237, 320, "ic_battery", "[BATTERY_PERCENT]", "BATTERY_STATUS"))
+    o.append(steps_gauge(82, 320))
+    o.append(battery_gauge(228, 320))
     for cx, ic, tg in ((144, "ic_phone", "PHONE"), (198, "ic_message", "MESSAGE"),
                        (252, "ic_music", "MUSIC_PLAYER"), (306, "ic_settings", "SETTINGS")):
         o.append(shortcut(cx, 350, ic, tg))
@@ -205,8 +215,8 @@ def ambient():
 def main():
     opts = "".join(f'<ColorOption id="{i}" displayName="@string/theme_{k}" colors="{b} {f} {a}"/>'
                    for i, (k, _, b, f, a) in enumerate(THEMES))
-    ticks = lambda orig: "".join(f'<ColorOption id="{i}" displayName="@string/tick_{k}" colors="{c or orig}"/>'
-                                 for i, (k, _, _, c) in enumerate(TICKS))
+    ticks = lambda orig=None: "".join(f'<ColorOption id="{i}" displayName="@string/tick_{k}" colors="{c or orig}"/>'
+                                 for i, (k, _, _, c) in enumerate(TICKS) if c or orig)
     zones = "".join(f'<ListOption id="{c}" displayName="@string/zone_{c.lower()}"/>' for c, *_ in ZONES)
     xml = f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- Puunto: Watch Face Format v1 (Wear OS 4+). Generated by tools/gen_watchface.py -->
@@ -217,6 +227,7 @@ def main():
 <ColorConfiguration id="themeColor" displayName="@string/cfg_theme" defaultValue="0">{opts}</ColorConfiguration>
 <ColorConfiguration id="mainColor" displayName="@string/cfg_main" defaultValue="0">{ticks(ORIG_MAIN)}</ColorConfiguration>
 <ColorConfiguration id="minorColor" displayName="@string/cfg_minor" defaultValue="0">{ticks(ORIG_MINOR)}</ColorConfiguration>
+<ColorConfiguration id="secondsColor" displayName="@string/cfg_seconds" defaultValue="1">{ticks()}</ColorConfiguration>
 <BooleanConfiguration id="use24h" displayName="@string/cfg_24h" defaultValue="FALSE"/>
 <ListConfiguration id="zone" displayName="@string/cfg_zone" defaultValue="OFF"><ListOption id="OFF" displayName="@string/zone_off"/>{zones}</ListConfiguration>
 </UserConfigurations>
@@ -239,7 +250,7 @@ def main():
     n = itertools.count(1)
     xml = re.sub(r'<Group name="G"', lambda m: f'<Group name="g{next(n)}"', xml)
     open(os.path.join(RES, "raw", "watchface.xml"), "w").write(xml)
-    s = {"app_name": "Puunto", "cfg_theme": "Colori", "cfg_main": "Tacche principali", "cfg_minor": "Tacche secondarie",
+    s = {"app_name": "Puunto", "cfg_theme": "Colori", "cfg_main": "Tacche principali", "cfg_minor": "Tacche secondarie", "cfg_seconds": "Secondi",
          "cfg_24h": "Formato 24 ore", "cfg_zone": "Secondo fuso orario", "zone_off": "Spento", "slot_left": "In alto a sinistra", "slot_right": "In alto a destra"}
     s.update({f"theme_{k}": v for k, v, *_ in THEMES})
     s.update({f"tick_{k}": n for k, n, *_ in TICKS})

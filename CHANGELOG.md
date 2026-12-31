@@ -1,5 +1,9 @@
 # Novità / Changelog
 
+## 1.0.10
+- 🇮🇹 Nuova opzione "Secondi": il colore dei secondi che avanzano si sceglie a parte. Percentuale della batteria a destra della barra, al posto del fulmine.
+- 🇬🇧 New "Secondi" option: the colour of the advancing seconds is chosen separately. Battery percentage to the right of the bar, replacing the lightning icon.
+
 ## 1.0.9
 - 🇮🇹 Nuovo sfondo con ghiera di tacche e triangolo alle 12, al posto dei 60 punti. I secondi si accendono sulle tacche sottili. Nuove opzioni "Tacche principali" e "Tacche secondarie" per sceglierne il colore.
 - 🇬🇧 New background with a tick bezel and a triangle at 12, replacing the 60 dots. Seconds light up along the thin ticks. New "Tacche principali" and "Tacche secondarie" options to pick their colours.

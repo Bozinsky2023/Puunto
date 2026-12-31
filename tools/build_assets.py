@@ -14,7 +14,7 @@ import math, os, subprocess, sys
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RES = os.path.join(ROOT, "app", "src", "main", "res")
@@ -118,7 +118,8 @@ def digit_images():
     draw(colon, 24, CELL_H, 12 - px, m + r, px, py, r, "d_colon")
 
 def bezel():
-    """Hour and minor ticks as two white layers, so each can be tinted on its own.
+    """Hour ticks as a white layer to tint, and a ring with the minor ticks cut out of it: tinted
+    like the background, it lets the coloured arcs underneath show only through the ticks.
     Geometry measured on the supplied artwork (centre to screen edge = 251.5 px there)."""
     k, ss = 2, 4                                   # 900x900 PNG for the 450x450 canvas
     f, c = 225 / 251.5 * k * ss, 225 * k * ss
@@ -148,13 +149,16 @@ def bezel():
     for i in range(120):                           # the triangle hides the two beside 12 o'clock
         if i not in (0, 119):
             tick(d, i * 3 + 1.5, 229.8, 246.5, 4.0)
-    save(im, "ticks_minor")
+    ring = new(); d = ImageDraw.Draw(ring)
+    for r, v in ((223.5, 255), (203, 0)):
+        d.ellipse((c - r * k * ss, c - r * k * ss, c + r * k * ss, c + r * k * ss), fill=v)
+    save(ImageChops.subtract(ring, im), "ticks_mask")
 
 def icons():
     src, dst = os.path.join(ROOT, "assets", "icons"), os.path.join(RES, "drawable-nodpi")
     for name, svg, size in (("ic_phone", "call-fill", 56), ("ic_message", "chat_bubble-fill", 56),
                             ("ic_music", "music_note-fill", 56), ("ic_settings", "settings-fill", 56),
-                            ("ic_steps", "footprint-fill", 40), ("ic_battery", "bolt-fill", 40)):
+                            ("ic_steps", "footprint-fill", 40)):
         s = open(os.path.join(src, svg + ".svg")).read().replace("<svg ", '<svg fill="#ffffff" ', 1)
         subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", os.path.join(dst, name + ".png")],
                        input=s.encode(), check=True)

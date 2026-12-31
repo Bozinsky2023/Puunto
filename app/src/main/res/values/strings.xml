@@ -4,6 +4,7 @@
     <string name="cfg_theme">Colori</string>
     <string name="cfg_main">Tacche principali</string>
     <string name="cfg_minor">Tacche secondarie</string>
+    <string name="cfg_seconds">Secondi</string>
     <string name="cfg_24h">Formato 24 ore</string>
     <string name="cfg_zone">Secondo fuso orario</string>
     <string name="zone_off">Spento</string>
