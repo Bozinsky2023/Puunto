@@ -11,7 +11,7 @@ Quadrante digitale a matrice di punti per smartwatch con **Wear OS 4 o successiv
 ## Cosa mostra
 
 - **Ora:** grande in 12 o 24 ore, a scelta; quella piccola mostra l'altro formato oppure un secondo fuso orario
-- **Secondi:** 60 punti sul bordo che si accendono uno alla volta
+- **Ghiera:** tacche delle ore con triangolo alle 12; le tacche sottili si accendono con il passare dei secondi
 - **Data:** giorno della settimana, giorno e mese
 - **Attività:** passi, km, kcal e battito cardiaco
 - **Barre a 10 punti:** obiettivo passi e batteria
@@ -32,7 +32,7 @@ Quadrante digitale a matrice di punti per smartwatch con **Wear OS 4 o successiv
 
 ## Colori
 
-Dieci combinazioni, da scegliere direttamente sull'orologio.
+Dieci combinazioni, da scegliere direttamente sull'orologio. Il colore delle tacche si sceglie a parte.
 
 ![Le dieci combinazioni di colore](docs/colori.png)
 
@@ -54,13 +54,19 @@ Dieci combinazioni, da scegliere direttamente sull'orologio.
 
 </details>
 
+### Tacche
+
+**Tacche principali** (ore e triangolo) e **Tacche secondarie** (secondi) hanno ciascuna il proprio colore: Originale, Bianco, Corallo, Ambra, Acquamarina, Turchese, Rosso notte, Ghiaccio, Nero (tema Chiaro), Stile Suunto, Oliva chiarissimo.
+
+![Esempi di colori delle tacche, principali + secondarie](docs/tacche.png)
+
 Le immagini sono generate dal file del quadrante con dati di esempio. Le icone dei widget possono cambiare da un orologio all'altro.
 
 ## Installazione
 
 Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e orologio e computer sulla stessa rete Wi-Fi.
 
-1. Scarica `Puunto-1.0.8.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Scarica `Puunto-1.0.9.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. Sull'orologio apri le informazioni sul dispositivo nelle Impostazioni e tocca 7 volte il numero di build. Compaiono le **Opzioni sviluppatore**.
 3. Nelle Opzioni sviluppatore attiva **Debug ADB** e **Debug wireless**, poi scegli l'associazione di un nuovo dispositivo.
 4. Sul computer, con l'indirizzo e il codice mostrati dall'orologio:
@@ -68,14 +74,14 @@ Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e oro
    ```
    adb pair IP:PORTA_ASSOCIAZIONE
    adb connect IP:PORTA
-   adb install -r Puunto-1.0.8.apk
+   adb install -r Puunto-1.0.9.apk
    ```
 
 5. Tieni premuto il quadrante attuale, scorri fino ad aggiungerne uno nuovo e scegli **Puunto**.
 
 I nomi delle voci cambiano un po' da una marca all'altra. Finito, conviene disattivare il debug wireless.
 
-**Personalizzare:** tieni premuto il quadrante e apri la personalizzazione per cambiare **Colori**, **Formato 24 ore**, **Secondo fuso orario** e widget.
+**Personalizzare:** tieni premuto il quadrante e apri la personalizzazione per cambiare **Colori**, **Tacche principali**, **Tacche secondarie**, **Formato 24 ore**, **Secondo fuso orario** e widget.
 
 **Disinstallare:** `adb uninstall com.puunto.watchface`
 

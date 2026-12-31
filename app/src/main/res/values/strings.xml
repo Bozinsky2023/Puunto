@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">Puunto</string>
     <string name="cfg_theme">Colori</string>
+    <string name="cfg_main">Tacche principali</string>
+    <string name="cfg_minor">Tacche secondarie</string>
     <string name="cfg_24h">Formato 24 ore</string>
     <string name="cfg_zone">Secondo fuso orario</string>
     <string name="zone_off">Spento</string>
@@ -17,6 +19,17 @@
     <string name="theme_paper">Chiaro</string>
     <string name="theme_suunto">Stile Suunto</string>
     <string name="theme_olive">Oliva chiarissimo</string>
+    <string name="tick_orig">Originale</string>
+    <string name="tick_white">Bianco</string>
+    <string name="tick_coral">Corallo</string>
+    <string name="tick_amber">Ambra</string>
+    <string name="tick_aqua">Acquamarina</string>
+    <string name="tick_turquoise">Turchese</string>
+    <string name="tick_red">Rosso notte</string>
+    <string name="tick_ice">Ghiaccio</string>
+    <string name="tick_black">Nero (tema Chiaro)</string>
+    <string name="tick_suunto">Stile Suunto</string>
+    <string name="tick_olive">Oliva chiarissimo</string>
     <string name="zone_rom">Roma (ROM)</string>
     <string name="zone_utc">UTC</string>
     <string name="zone_anc">Anchorage (ANC)</string>

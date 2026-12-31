@@ -117,6 +117,39 @@ def digit_images():
     colon = [(row, c) for row in (4, 5, 6, 8.4, 9.4, 10.4) for c in range(3)]
     draw(colon, 24, CELL_H, 12 - px, m + r, px, py, r, "d_colon")
 
+def bezel():
+    """Hour and minor ticks as two white layers, so each can be tinted on its own.
+    Geometry measured on the supplied artwork (centre to screen edge = 251.5 px there)."""
+    k, ss = 2, 4                                   # 900x900 PNG for the 450x450 canvas
+    f, c = 225 / 251.5 * k * ss, 225 * k * ss
+    def tick(d, ang, r1, r2, w):
+        a, h = math.radians(ang), w / 2
+        ux, uy = math.sin(a), -math.cos(a)
+        p1, p2 = [(c + ux * r * f, c + uy * r * f) for r in (r1 + h, r2 - h)]
+        d.line((p1, p2), fill=255, width=round(w * f))
+        for x, y in (p1, p2):
+            d.ellipse((x - h * f, y - h * f, x + h * f, y + h * f), fill=255)
+    def save(im, name):
+        a = im.resize((450 * k, 450 * k), Image.BOX)
+        out = Image.new("RGBA", a.size, (255, 255, 255, 0)); out.putalpha(a)
+        out.save(os.path.join(RES, "drawable-nodpi", name + ".png"), optimize=True)
+    new = lambda: Image.new("L", (450 * k * ss,) * 2, 0)
+    im = new(); d = ImageDraw.Draw(im)
+    for h in range(1, 12):
+        tick(d, h * 30, 231.8, 250.6, 4.8)
+    rnd = 1.6                                      # rounded triangle at 12 o'clock
+    tri = [(0, -250.6 + 1.4 * rnd), (12.6 - 1.2 * rnd, -231.6 - rnd), (-12.6 + 1.2 * rnd, -231.6 - rnd)]
+    tri = [(c + x * f, c + y * f) for x, y in tri]
+    d.polygon(tri, fill=255); d.line(tri + tri[:2], fill=255, width=round(2 * rnd * f), joint="curve")
+    for x, y in tri:
+        d.ellipse((x - rnd * f, y - rnd * f, x + rnd * f, y + rnd * f), fill=255)
+    save(im, "ticks_main")
+    im = new(); d = ImageDraw.Draw(im)
+    for i in range(120):                           # the triangle hides the two beside 12 o'clock
+        if i not in (0, 119):
+            tick(d, i * 3 + 1.5, 229.8, 246.5, 4.0)
+    save(im, "ticks_minor")
+
 def icons():
     src, dst = os.path.join(ROOT, "assets", "icons"), os.path.join(RES, "drawable-nodpi")
     for name, svg, size in (("ic_phone", "call-fill", 56), ("ic_message", "chat_bubble-fill", 56),
@@ -129,6 +162,7 @@ def icons():
 if __name__ == "__main__":
     matrix(os.path.join(RES, "font", "puunto_matrix.ttf"))
     digit_images()
+    bezel()
     f = TTFont(sys.argv[1]); f.flavor = None
     for r in f["name"].names:                 # rename: converted copy
         if r.nameID in (1, 4, 16): f["name"].setName("Puunto Text", r.nameID, r.platformID, r.platEncID, r.langID)

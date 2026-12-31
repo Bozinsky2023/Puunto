@@ -2,7 +2,7 @@
 """Draws the colour gallery in docs/ (one image per theme, an overview, the always-on view)."""
 import os
 from PIL import Image, ImageDraw, ImageFont
-from gen_watchface import THEMES
+from gen_watchface import THEMES, TICKS
 from render_preview import R, RES
 
 DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
@@ -25,6 +25,15 @@ def main():
         d.text((x + cw / 2, y + 480), it, font=f1, fill="#F4F4F0", anchor="mm")
         d.text((x + cw / 2, y + 514), EN[key], font=f2, fill="#A9AFB5", anchor="mm")
     sheet.save(os.path.join(DOCS, "colori.png"), optimize=True)
+    W = Image.new("RGB", (3 * cw, 2 * ch + 20), "#23262A"); d = ImageDraw.Draw(W)      # tick colour examples
+    for i, (th, a, b) in enumerate(((0, 0, 0), (0, 2, 1), (3, 4, 4), (6, 1, 7), (7, 8, 2), (8, 1, 9))):
+        im = R(th, False, dict(DATA), (22, 48, 36), main=a, minor=b).render(450)
+        x, y = i % 3 * cw, i // 3 * ch + 20
+        W.paste(im, (x + 20, y), im)
+        for j, col in ((1, "#F4F4F0"), (2, "#A9AFB5")):
+            d.text((x + cw / 2, y + 446 + 34 * j), f"{TICKS[a][j]} + {TICKS[b][j]}".replace(" (tema Chiaro)", "").replace(", for the Light theme", ""),
+                   font=(f1 if j == 1 else f2), fill=col, anchor="mm")
+    W.save(os.path.join(DOCS, "tacche.png"), optimize=True)
     face(0, True).save(os.path.join(DOCS, "always-on.png"), optimize=True)
 
 if __name__ == "__main__":
