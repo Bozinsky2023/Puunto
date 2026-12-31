@@ -68,7 +68,7 @@ The pictures are generated from the watch face file with sample data. Widget ico
 
 You need a computer with [ADB](https://developer.android.com/tools/adb), and the watch and computer on the same Wi-Fi network.
 
-1. Download `Puunto-1.0.11.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Download `Puunto-1.0.12.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. On the watch, open the device information in Settings and tap the build number 7 times. **Developer options** appears.
 3. In Developer options turn on **ADB debugging** and **Wireless debugging**, then choose to pair a new device.
 4. On the computer, using the address and code shown on the watch:
@@ -76,7 +76,7 @@ You need a computer with [ADB](https://developer.android.com/tools/adb), and the
    ```
    adb pair IP:PAIRING_PORT
    adb connect IP:PORT
-   adb install -r Puunto-1.0.11.apk
+   adb install -r Puunto-1.0.12.apk
    ```
 
 5. Press and hold the current watch face, scroll until you can add a new one, and pick **Puunto**.
@@ -142,6 +142,8 @@ PUUNTO_KEYSTORE_PASSWORD=... python3 tools/apksign.py sign build/unsigned.apk bu
 **Adding a colour:** append a line to `THEMES` in `tools/gen_watchface.py` (name, background, digits, accent) and its English name in `tools/render_gallery.py`.
 
 **Beware of large text:** on a real watch, text at size 117 was shrunk to about a third. That is why the clock digits are images.
+
+**Beware of colours:** every `ColorOption` needs at least two values, even identical ones. With a single value the watch ignores the user's choice, although the validator accepts it. `tools/check_bezel.py` checks the bezel layers and colours.
 
 **Publishing a release:** raise `versionCode` and `versionName` in `app/build.gradle.kts` and `tools/apkbuild.py`, put the signed APK in `release/Puunto-<version>.apk`, update `release/NOTE.md` and push to `main`. GitHub creates the tag and the release. Never commit the signing key.
 

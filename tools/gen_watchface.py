@@ -221,7 +221,8 @@ def ambient():
 def main():
     opts = "".join(f'<ColorOption id="{i}" displayName="@string/theme_{k}" colors="{b} {f} {a}"/>'
                    for i, (k, _, b, f, a) in enumerate(THEMES))
-    ticks = lambda orig=None: "".join(f'<ColorOption id="{i}" displayName="@string/tick_{k}" colors="{c or orig}"/>'
+    # every option repeats its colour: with a single colour the watch ignores the user's choice
+    ticks = lambda orig=None: "".join(f'<ColorOption id="{i}" displayName="@string/tick_{k}" colors="{c or orig} {c or orig}"/>'
                                  for i, (k, _, _, c) in enumerate(TICKS) if c or orig)
     zones = "".join(f'<ListOption id="{c}" displayName="@string/zone_{c.lower()}"/>' for c, *_ in ZONES)
     xml = f'''<?xml version="1.0" encoding="utf-8"?>
@@ -253,6 +254,7 @@ def main():
 </Scene>
 </WatchFace>
 '''
+    assert all(len(c.split()) > 1 for c in re.findall(r'colors="([^"]+)"', xml)), "serve piu di un colore per opzione"
     n = itertools.count(1)
     xml = re.sub(r'<Group name="G"', lambda m: f'<Group name="g{next(n)}"', xml)
     open(os.path.join(RES, "raw", "watchface.xml"), "w").write(xml)

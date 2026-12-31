@@ -66,7 +66,7 @@ Le immagini sono generate dal file del quadrante con dati di esempio. Le icone d
 
 Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e orologio e computer sulla stessa rete Wi-Fi.
 
-1. Scarica `Puunto-1.0.11.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Scarica `Puunto-1.0.12.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. Sull'orologio apri le informazioni sul dispositivo nelle Impostazioni e tocca 7 volte il numero di build. Compaiono le **Opzioni sviluppatore**.
 3. Nelle Opzioni sviluppatore attiva **Debug ADB** e **Debug wireless**, poi scegli l'associazione di un nuovo dispositivo.
 4. Sul computer, con l'indirizzo e il codice mostrati dall'orologio:
@@ -74,7 +74,7 @@ Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e oro
    ```
    adb pair IP:PORTA_ASSOCIAZIONE
    adb connect IP:PORTA
-   adb install -r Puunto-1.0.11.apk
+   adb install -r Puunto-1.0.12.apk
    ```
 
 5. Tieni premuto il quadrante attuale, scorri fino ad aggiungerne uno nuovo e scegli **Puunto**.
@@ -140,6 +140,8 @@ PUUNTO_KEYSTORE_PASSWORD=... python3 tools/apksign.py sign build/unsigned.apk bu
 **Aggiungere un colore:** aggiungi una riga in fondo a `THEMES` in `tools/gen_watchface.py` (nome, sfondo, cifre, accento) e il nome inglese in `tools/render_gallery.py`.
 
 **Attenzione al testo grande:** su un orologio reale un testo di dimensione 117 veniva rimpicciolito a circa un terzo. Per questo le cifre dell'ora sono immagini.
+
+**Attenzione ai colori:** in ogni `ColorOption` servono almeno due valori, anche uguali. Con uno solo l'orologio ignora la scelta dell'utente, pur superando il validatore. `tools/check_bezel.py` controlla livelli e colori della ghiera.
 
 **Pubblicare una release:** aumenta `versionCode` e `versionName` in `app/build.gradle.kts` e in `tools/apkbuild.py`, metti l'APK firmato in `release/Puunto-<versione>.apk`, aggiorna `release/NOTE.md` e fai push su `main`. GitHub crea tag e release. La chiave di firma non va mai caricata nel repository.
 

@@ -1,5 +1,9 @@
 # Novità / Changelog
 
+## 1.0.12
+- 🇮🇹 Corretti i colori di tacche principali, tacche secondarie e secondi, che non cambiavano dalle impostazioni.
+- 🇬🇧 Fixed the colours of hour ticks, thin ticks and seconds, which ignored the settings.
+
 ## 1.0.11
 - 🇮🇹 Percentuale della batteria al centro tra le due barre e simbolo della batteria a destra.
 - 🇬🇧 Battery percentage centred between the two bars, with a battery icon on the right.

@@ -17,7 +17,8 @@ class R:
     def __init__(s, theme, ambient, data, now, h24=False, zone="OFF", main=0, minor=0, seconds=1):
         s.root = ET.parse(os.path.join(RES, "raw", "watchface.xml")).getroot()
         s.cfg = {c.get("id"): next(o for o in c if o.get("id") == str(i)).get("colors").split() for c in s.root.findall("UserConfigurations/ColorConfiguration")
-                 for i in [{"themeColor": theme, "mainColor": main, "minorColor": minor, "secondsColor": seconds}[c.get("id")]]}
+                 # like the watch, ignore the choice when options hold a single colour
+                 for i in [c.get("defaultValue") if len(c[0].get("colors").split()) < 2 else {"themeColor": theme, "mainColor": main, "minorColor": minor, "secondsColor": seconds}[c.get("id")]]}
         s.amb, s.d, s.now, s.h24, s.zone = ambient, data, now, h24, zone
         h, m, sec = now
         s.d.update(SECOND=sec, MINUTE=m, HOUR_1_12=h % 12 or 12, HOUR_0_23=h, AMPM_STATE=1 if h >= 12 else 0)
