@@ -1,5 +1,9 @@
 # Novità / Changelog
 
+## 1.0.15
+- 🇮🇹 Secondo fuso orario: sopra la sigla della città compare AM, PM o 24h. L'ora della città usa lo stesso formato dell'ora grande.
+- 🇬🇧 Second time zone: AM, PM or 24h now appears above the city code. The city time uses the same format as the large clock.
+
 ## 1.0.14
 - 🇮🇹 Percentuale dell'obiettivo passi e nuova riga simmetrica: icone al centro, barre che si riempiono verso l'esterno, percentuali ai lati.
 - 🇬🇧 Step goal percentage and a new symmetrical row: icons in the middle, bars filling outwards, percentages at the ends.

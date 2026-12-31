@@ -68,7 +68,7 @@ The pictures are generated from the watch face file with sample data. Widget ico
 
 You need a computer with [ADB](https://developer.android.com/tools/adb), and the watch and computer on the same Wi-Fi network.
 
-1. Download `Puunto-1.0.14.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Download `Puunto-1.0.15.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. On the watch, open the device information in Settings and tap the build number 7 times. **Developer options** appears.
 3. In Developer options turn on **ADB debugging** and **Wireless debugging**, then choose to pair a new device.
 4. On the computer, using the address and code shown on the watch:
@@ -76,7 +76,7 @@ You need a computer with [ADB](https://developer.android.com/tools/adb), and the
    ```
    adb pair IP:PAIRING_PORT
    adb connect IP:PORT
-   adb install -r Puunto-1.0.14.apk
+   adb install -r Puunto-1.0.15.apk
    ```
 
 5. Press and hold the current watch face, scroll until you can add a new one, and pick **Puunto**.
@@ -103,7 +103,7 @@ Menu names vary slightly between brands. It is a good idea to turn wireless debu
 
 <img src="docs/24-ore.png" width="260" alt="The watch face with the large clock in 24-hour format">
 
-**How do I see the time in another country?** Pick a city under **Secondo fuso orario** in the watch face settings: the small clock at the top switches to that city, in 24-hour format and with its code beside it. Daylight saving time is handled automatically. When you travel, the large clock follows your location, so pick your home city to keep an eye on the time there.
+**How do I see the time in another country?** Pick a city under **Secondo fuso orario** in the watch face settings: the small clock at the top switches to that city, in the same format as the large clock. Beside it are the city code and, above that, AM, PM or 24h. Daylight saving time is handled automatically. When you travel, the large clock follows your location, so pick your home city to keep an eye on the time there.
 
 <img src="docs/fuso-orario.png" width="260" alt="The watch face with New York time at the top">
 
@@ -153,7 +153,7 @@ Reports and suggestions are welcome in [Issues](https://github.com/Bozinsky2023/
 
 - Code: [GPL-3.0](LICENSE)
 - Dot digits and "Puunto Matrix" font: original to this project, GPL-3.0
-- "Puunto Text" font: derived from Barlow, [SIL OFL 1.1](FONT-LICENSE-OFL.txt)
+- "Puunto Text" and "Puunto AmPm" fonts: derived from Barlow, [SIL OFL 1.1](FONT-LICENSE-OFL.txt)
 - Icons: Google Material Symbols, [Apache 2.0](assets/icons/LICENSE-Apache-2.0.txt)
 
 "Suunto" is a trademark of its owner. The "Stile Suunto" theme only echoes its colours: this project is not affiliated with or endorsed by Suunto.

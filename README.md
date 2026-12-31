@@ -66,7 +66,7 @@ Le immagini sono generate dal file del quadrante con dati di esempio. Le icone d
 
 Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e orologio e computer sulla stessa rete Wi-Fi.
 
-1. Scarica `Puunto-1.0.14.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Scarica `Puunto-1.0.15.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. Sull'orologio apri le informazioni sul dispositivo nelle Impostazioni e tocca 7 volte il numero di build. Compaiono le **Opzioni sviluppatore**.
 3. Nelle Opzioni sviluppatore attiva **Debug ADB** e **Debug wireless**, poi scegli l'associazione di un nuovo dispositivo.
 4. Sul computer, con l'indirizzo e il codice mostrati dall'orologio:
@@ -74,7 +74,7 @@ Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e oro
    ```
    adb pair IP:PORTA_ASSOCIAZIONE
    adb connect IP:PORTA
-   adb install -r Puunto-1.0.14.apk
+   adb install -r Puunto-1.0.15.apk
    ```
 
 5. Tieni premuto il quadrante attuale, scorri fino ad aggiungerne uno nuovo e scegli **Puunto**.
@@ -101,7 +101,7 @@ I nomi delle voci cambiano un po' da una marca all'altra. Finito, conviene disat
 
 <img src="docs/24-ore.png" width="260" alt="Il quadrante con l'ora grande in 24 ore">
 
-**Come vedo l'ora di un altro Paese?** Nella personalizzazione scegli una città in **Secondo fuso orario**: l'ora piccola in alto passa a quella città, in formato 24 ore e con la sua sigla accanto. L'ora legale si aggiorna da sola. Quando sei all'estero l'ora grande segue il posto in cui ti trovi, quindi scegli **Roma** per tenere d'occhio l'ora italiana.
+**Come vedo l'ora di un altro Paese?** Nella personalizzazione scegli una città in **Secondo fuso orario**: l'ora piccola in alto passa a quella città, nello stesso formato dell'ora grande. Accanto compaiono la sigla della città e, sopra, AM, PM oppure 24h. L'ora legale si aggiorna da sola. Quando sei all'estero l'ora grande segue il posto in cui ti trovi, quindi scegli **Roma** per tenere d'occhio l'ora italiana.
 
 <img src="docs/fuso-orario.png" width="260" alt="Il quadrante con l'ora di New York in alto">
 
@@ -151,7 +151,7 @@ Segnalazioni e proposte sono benvenute nelle [Issues](https://github.com/Bozinsk
 
 - Codice: [GPL-3.0](LICENSE)
 - Cifre a punti e font "Puunto Matrix": originali di questo progetto, GPL-3.0
-- Font "Puunto Text": derivato da Barlow, [SIL OFL 1.1](FONT-LICENSE-OFL.txt)
+- Font "Puunto Text" e "Puunto AmPm": derivati da Barlow, [SIL OFL 1.1](FONT-LICENSE-OFL.txt)
 - Icone: Material Symbols di Google, [Apache 2.0](assets/icons/LICENSE-Apache-2.0.txt)
 
 "Suunto" è un marchio del rispettivo titolare. Il tema "Stile Suunto" ne richiama solo i colori: il progetto non è affiliato a Suunto né approvato da Suunto.

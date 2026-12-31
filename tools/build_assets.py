@@ -4,6 +4,8 @@
   puunto_matrix.ttf : original dot-matrix font (this project). One em = 8 dot
                      pitches; glyph dots fill rows 0..6. '#' and '|' are the
                      "all dots" glyphs used for the unlit matrix.
+  puunto_ampm.ttf  : shows an hour written as 00..23 as "AM" or "PM" (ligatures). It gives
+                     AM/PM in another time zone, which Wear OS 4 does not provide.
   d0..d9, d_colon, d_off (PNG) : large time digits on an 11x15 grid, every stroke
                      3 dots wide. Images, not text: Wear OS shrank text this large.
   puunto_text.ttf   : Barlow Semi Condensed SemiBold (SIL OFL 1.1), converted.
@@ -13,6 +15,8 @@
 import math, os, subprocess, sys
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageChops, ImageDraw
 
@@ -97,6 +101,32 @@ def matrix(out):
     fb.setupOS2(sTypoAscender=750, sTypoDescender=-50, sTypoLineGap=0, usWinAscent=750, usWinDescent=50)
     fb.setupPost(); fb.save(out)
 
+def ampm_font(text_ttf, out):
+    src = TTFont(text_ttf); gs = src.getGlyphSet(); cm = src.getBestCmap(); upm = src["head"].unitsPerEm
+    glyphs, metrics = {}, {}
+    for n in (".notdef", "space"):
+        glyphs[n] = TTGlyphPen(None).glyph(); metrics[n] = (upm // 4, 0)
+    digits = "zero one two three four five six seven eight nine".split()
+    for n in digits:                                # blank: without ligatures nothing wrong is shown
+        glyphs[n] = TTGlyphPen(None).glyph(); metrics[n] = (upm // 4, 0)
+    for name in ("AM", "PM"):
+        pen, x = TTGlyphPen(None), 0
+        for ch in name:
+            g = gs[cm[ord(ch)]]; g.draw(TransformPen(pen, (1, 0, 0, 1, x, 0))); x += g.width
+        glyphs[name], metrics[name] = pen.glyph(), (x, 0)
+    fb = FontBuilder(upm, isTTF=True)
+    fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap({32: "space", **{48 + i: n for i, n in enumerate(digits)}}); fb.setupGlyf(glyphs)
+    t = fb.font["glyf"]
+    fb.setupHorizontalMetrics({n: (w, t[n].xMin if t[n].numberOfContours else 0) for n, (w, _) in metrics.items()})
+    h, o = src["hhea"], src["OS/2"]
+    fb.setupHorizontalHeader(ascent=h.ascent, descent=h.descent)
+    fb.setupNameTable({"familyName": "Puunto AmPm", "styleName": "SemiBold"})
+    fb.setupOS2(sTypoAscender=o.sTypoAscender, sTypoDescender=o.sTypoDescender, sTypoLineGap=0, usWinAscent=o.usWinAscent, usWinDescent=o.usWinDescent)
+    fb.setupPost()
+    rules = "\n".join(f"  sub {digits[i // 10]} {digits[i % 10]} by {'AM' if i < 12 else 'PM'};" for i in range(24))
+    addOpenTypeFeaturesFromString(fb.font, f"lookup L {{\n{rules}\n}} L;\nfeature ccmp {{ lookup L; }} ccmp;\nfeature liga {{ lookup L; }} liga;")
+    fb.save(out)
+
 CELL_W, CELL_H = 73, 102      # size of one digit on the 450x450 canvas
 
 def digit_images():
@@ -172,4 +202,5 @@ if __name__ == "__main__":
         if r.nameID in (1, 4, 16): f["name"].setName("Puunto Text", r.nameID, r.platformID, r.platEncID, r.langID)
         if r.nameID == 6: f["name"].setName("PuuntoText-SemiBold", 6, r.platformID, r.platEncID, r.langID)
     f.save(os.path.join(RES, "font", "puunto_text.ttf"))
+    ampm_font(os.path.join(RES, "font", "puunto_text.ttf"), os.path.join(RES, "font", "puunto_ampm.ttf"))
     icons()

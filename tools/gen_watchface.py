@@ -169,17 +169,23 @@ def by_format(h24, h12):
             f'<BooleanOption id="FALSE">{g(h12)}</BooleanOption></BooleanConfiguration>')
 
 def second_zone():
-    """City clock drawn over the normal small clock, on a patch of background colour. Covering it
-    keeps this option independent from use24h, so the two are never nested. Always 24 h: no AM/PM."""
-    patch = (f'<PartDraw x="150" y="86" width="149" height="42"><Rectangle x="0" y="0" width="149" height="42">'
+    """City clock drawn over the normal small clock, on a patch of background colour, in the same
+    format as the large clock. Options cannot be nested, so the format is compared in a Condition;
+    clock and label always share a branch, so the label is right whichever branch is drawn."""
+    patch = (f'<PartDraw x="150" y="86" width="150" height="42"><Rectangle x="0" y="0" width="150" height="42">'
              f'<Fill color="{BG}"/></Rectangle></PartDraw>')
-    g = lambda b: f'<Group name="G" x="0" y="0" width="450" height="450">{b}</Group>'
+    g = lambda b, w=450, h=450: f'<Group name="G" x="0" y="0" width="{w}" height="{h}">{b}</Group>'
     off = (f'<PartDraw x="224" y="86" width="2" height="1" alpha="0"><Rectangle x="0" y="0" width="2" height="1">'
            f'<Fill color="{BG}"/></Rectangle></PartDraw>')
     o = f'<ListOption id="OFF">{g(off)}</ListOption>'
     for code, _, _, zone in ZONES:
-        o += (f'<ListOption id="{code}">' + g(patch + clock(144, 88, 135, 38, "24", 36, AC, zone)
-              + text(268, 105, 31, 20, TXT, 15, AC, code, "END")) + "</ListOption>")
+        ampm_zone = (f'<DigitalClock x="271" y="87" width="32" height="20"><Localization timeZone="{zone}"/><TimeText format="hh" '
+                     f'hourFormat="24" align="START" x="0" y="0" width="32" height="20"><Font family="puunto_ampm" size="15" color="{AC}"/>'
+                     f'</TimeText></DigitalClock>')
+        h12 = g(clock(144, 88, 135, 38, "12", 36, AC, zone) + ampm_zone)
+        h24 = g(clock(144, 88, 135, 38, "24", 36, AC, zone) + text(271, 87, 32, 20, TXT, 15, AC, "24h", "START"))
+        o += (f'<ListOption id="{code}">' + g(patch + cond(0, 0, 450, 450, [('[CONFIGURATION.use24h] == "FALSE"', h12)], h24)
+              + text(271, 104, 32, 20, TXT, 15, AC, code, "START")) + "</ListOption>")
     return f'<ListConfiguration id="zone">{o}</ListConfiguration>'
 
 def big_digits(color, first, cases):

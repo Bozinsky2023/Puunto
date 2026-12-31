@@ -14,8 +14,8 @@ import os, re, struct, sys, zlib
 import xml.etree.ElementTree as ET
 
 PACKAGE = "com.puunto.watchface"
-VERSION_CODE = 15
-VERSION_NAME = "1.0.14"
+VERSION_CODE = 16
+VERSION_NAME = "1.0.15"
 MIN_SDK = 33
 TARGET_SDK = 33
 ANDROID_NS = "http://schemas.android.com/apk/res/android"

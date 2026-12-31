@@ -33,6 +33,7 @@ class R:
         return (v[1], v[2], v[3], round(v[0] * a / 255))
 
     def ev(s, e):
+        e = e.replace("[CONFIGURATION.use24h]", '"TRUE"' if s.h24 else '"FALSE"')
         e = re.sub(r"\[(\w+)\]", lambda m: repr(s.d[m[1]]), e).replace('&&', ' and ')
         def nf(f, v): return (f"{v:.2f}" if "." in f else f"{v:.0f}").replace(".", ",")   # it-IT
         return eval(e, {"__builtins__": {}}, {"numberFormat": nf, "round": lambda v: math.floor(v + .5),
@@ -109,7 +110,7 @@ class R:
                 n = datetime(2026, s.d["MONTH"], s.d["DAY"], *s.now, tzinfo=ZoneInfo("Europe/Rome")).astimezone(ZoneInfo(loc.get("timeZone")))
                 H, M = n.hour, n.minute
             if t.get("hourFormat") == "12": H = H % 12 or 12
-            s.text(L, (x, y, w, h), f.get("family"), float(f.get("size")), s.col(f.get("color")), f"{H:02d}:{M:02d}", "CENTER")
+            s.text(L, (x, y, w, h), f.get("family"), float(f.get("size")), s.col(f.get("color")), f"{H:02d}" if t.get("format") == "hh" else f"{H:02d}:{M:02d}", t.get("align"))
         elif el.tag == "PartImage":
             src = el.find("Image").get("resource"); W, Hh = round(w * S), round(h * S)
             if "COMPLICATION" in src: ic = sample(COMP[slot][0], W)
