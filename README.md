@@ -14,7 +14,7 @@ Quadrante digitale a matrice di punti per smartwatch con **Wear OS 4 o successiv
 - **Ghiera:** tacche delle ore con triangolo alle 12; le tacche sottili si colorano con il passare dei secondi
 - **Data:** giorno della settimana, giorno e mese
 - **Attività:** passi, km, kcal e battito cardiaco
-- **Barre a 10 punti:** obiettivo passi a sinistra, batteria a destra, con la percentuale di carica al centro
+- **Barre a 10 punti:** obiettivo passi a sinistra, batteria a destra con la percentuale di carica accanto
 - **Due widget** (complicazioni) in alto, da scegliere tra quelli del tuo orologio
 - **Schermo sempre acceso:** versione ridotta con ora e data
 
@@ -27,7 +27,7 @@ Quadrante digitale a matrice di punti per smartwatch con **Wear OS 4 o successiv
 | Le quattro icone in basso | Telefono, messaggi, musica, impostazioni |
 | La data | Calendario |
 | BPM | Battito cardiaco |
-| La barra o la percentuale della batteria | Stato della batteria |
+| Il simbolo, la barra o la percentuale della batteria | Stato della batteria |
 | Un widget | L'app a cui appartiene |
 
 ## Colori
@@ -66,7 +66,7 @@ Le immagini sono generate dal file del quadrante con dati di esempio. Le icone d
 
 Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e orologio e computer sulla stessa rete Wi-Fi.
 
-1. Scarica `Puunto-1.0.12.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Scarica `Puunto-1.0.13.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. Sull'orologio apri le informazioni sul dispositivo nelle Impostazioni e tocca 7 volte il numero di build. Compaiono le **Opzioni sviluppatore**.
 3. Nelle Opzioni sviluppatore attiva **Debug ADB** e **Debug wireless**, poi scegli l'associazione di un nuovo dispositivo.
 4. Sul computer, con l'indirizzo e il codice mostrati dall'orologio:
@@ -74,7 +74,7 @@ Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e oro
    ```
    adb pair IP:PORTA_ASSOCIAZIONE
    adb connect IP:PORTA
-   adb install -r Puunto-1.0.12.apk
+   adb install -r Puunto-1.0.13.apk
    ```
 
 5. Tieni premuto il quadrante attuale, scorri fino ad aggiungerne uno nuovo e scegli **Puunto**.

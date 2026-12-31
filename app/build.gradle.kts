@@ -10,8 +10,8 @@ android {
         applicationId = "com.puunto.watchface"
         minSdk = 33          // Wear OS 4
         targetSdk = 33
-        versionCode = 13
-        versionName = "1.0.12"
+        versionCode = 14
+        versionName = "1.0.13"
     }
 
     signingConfigs {

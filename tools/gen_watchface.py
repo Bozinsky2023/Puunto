@@ -106,16 +106,16 @@ def steps_gauge(x, y):
             + dots10(22, "clamp([STEP_PERCENT], 0, 100)") + "</Group>")
 
 def battery_gauge(x, y):
-    """Percentage centred between the two bars, then the battery bar and its icon."""
-    def value(num_w):        # centred by hand: "%" is fixed text, since "%%" in a Template is undocumented
-        left = 26 - (num_w + 14) / 2
-        return ('<Group name="G" x="-1" y="0" width="52" height="22">'
-                + text(round(left + num_w) - 32, 0, 32, 22, TXT, 18, FG, tpl("%s", "[BATTERY_PERCENT]"), "END")
-                + text(round(left + num_w) + 1, 0, 18, 22, TXT, 18, FG, "%", "START") + "</Group>")
-    return (f'<Group name="G" x="{x}" y="{y}" width="174" height="22">' + launch("BATTERY_STATUS")
-            + cond(0, 0, 52, 22, [("[BATTERY_PERCENT] >= 100", value(26)), ("[BATTERY_PERCENT] < 10", value(9))], value(18))
-            + '<Group name="G" x="52" y="3" width="122" height="18">' + dots10(0, "[BATTERY_PERCENT]")
-            + image(103, 0, 18, "ic_battery", FG, 200) + "</Group></Group>")
+    """Battery icon centred between the two bars, then the battery bar and the percentage."""
+    def value(num_w):        # "%" is fixed text, since "%%" in a Template is undocumented
+        return ('<Group name="G" x="0" y="0" width="58" height="22">'
+                + text(0, 0, num_w + 6, 22, TXT, 18, FG, tpl("%s", "[BATTERY_PERCENT]"), "END")
+                + text(num_w + 7, 0, 18, 22, TXT, 18, FG, "%", "START") + "</Group>")
+    return (f'<Group name="G" x="{x}" y="{y}" width="184" height="22">' + launch("BATTERY_STATUS")
+            + image(0, 3, 18, "ic_battery", FG, 200)
+            + f'<Group name="G" x="25" y="3" width="100" height="18">{dots10(0, "[BATTERY_PERCENT]")}</Group>'
+            + cond(124, 0, 58, 22, [("[BATTERY_PERCENT] >= 100", value(27)), ("[BATTERY_PERCENT] < 10", value(9))], value(18))
+            + "</Group>")
 
 def metric(cx, y, label, body_expr, zero=None, target=None):
     w = 88
@@ -207,8 +207,8 @@ def active():
     o.append(metric(180, my, "KM", f'numberFormat("0.00", [STEP_COUNT] * {STRIDE_KM})'))
     o.append(metric(270, my, "KCAL", f'numberFormat("0", [STEP_COUNT] * {KCAL_STEP})'))
     o.append(metric(360, my, "BPM", "[HEART_RATE]", zero="[HEART_RATE] <= 0", target="HEALTH_HEART_RATE"))
-    o.append(steps_gauge(77, 320))
-    o.append(battery_gauge(199, 317))
+    o.append(steps_gauge(87, 320))
+    o.append(battery_gauge(216, 317))
     for cx, ic, tg in ((144, "ic_phone", "PHONE"), (198, "ic_message", "MESSAGE"),
                        (252, "ic_music", "MUSIC_PLAYER"), (306, "ic_settings", "SETTINGS")):
         o.append(shortcut(cx, 350, ic, tg))

@@ -1,5 +1,9 @@
 # Novità / Changelog
 
+## 1.0.13
+- 🇮🇹 Simbolo della batteria al centro tra le due barre e percentuale di carica a destra.
+- 🇬🇧 Battery icon centred between the two bars, with the charge percentage on the right.
+
 ## 1.0.12
 - 🇮🇹 Corretti i colori di tacche principali, tacche secondarie e secondi, che non cambiavano dalle impostazioni.
 - 🇬🇧 Fixed the colours of hour ticks, thin ticks and seconds, which ignored the settings.
