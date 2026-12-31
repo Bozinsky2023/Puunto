@@ -1,0 +1,32 @@
+name: Release
+
+# Pubblica l'APK firmato che si trova in release/ quando cambia su main.
+# La chiave di firma non sta nel repository.
+on:
+  push:
+    branches: [ main ]
+    paths: [ "release/**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          apk="release/Punto-$version.apk"
+          test -f "$apk"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "La release v$version esiste gia"; exit 0
+          fi
+          (cd release && sha256sum "Punto-$version.apk" > "Punto-$version.apk.sha256")
+          gh release create "v$version" "$apk" "$apk.sha256" \
+            --target "$GITHUB_SHA" --title "Punto $version" --notes-file release/NOTE.md

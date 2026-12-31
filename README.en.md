@@ -1,0 +1,139 @@
+# Punto
+
+[Italiano](README.md) · **English**
+
+A dot-matrix digital watch face for smartwatches running **Wear OS 4 or later**.
+
+<p align="center"><img src="docs/preview.png" width="360" alt="The Punto watch face in the White theme"></p>
+
+**[Download the latest version](https://github.com/Bozinsky2023/Puunto/releases/latest)** · [Installation](#installation) · [Colours](#colours) · [Changelog](CHANGELOG.md)
+
+## What it shows
+
+- **Time:** large 12-hour clock with AM/PM, plus a smaller 24-hour clock
+- **Seconds:** 60 dots around the edge that light up one by one
+- **Date:** weekday, day and month
+- **Activity:** steps, km, kcal and heart rate
+- **10-dot bars:** step goal and battery
+- **Two widgets** (complications) at the top, chosen from those on your watch
+- **Always-on display:** a reduced version with time and date
+
+<p align="center"><img src="docs/always-on.png" width="260" alt="The watch face on the always-on display"></p>
+
+The labels on the watch are in Italian: PASSI means steps, and the weekday and month names are Italian too.
+
+### What a tap opens
+
+| Tap | Opens |
+|---|---|
+| The four icons at the bottom | Phone, messages, music, settings |
+| The date | Calendar |
+| BPM | Heart rate |
+| The battery bar | Battery status |
+| A widget | The app it belongs to |
+
+## Colours
+
+Ten combinations, selectable on the watch itself.
+
+![The ten colour combinations](docs/colori.png)
+
+<details>
+<summary>Close-ups and colour codes</summary>
+
+| Preview | Name on the watch | Background | Digits and text | Accent |
+|---|---|---|---|---|
+| <img src="docs/colori/01-mono.png" width="150" alt="White"> | **Bianco**<br>White | `#000000` | `#F4F4F0` | `#F4F4F0` |
+| <img src="docs/colori/02-coral.png" width="150" alt="White / coral"> | **Bianco / corallo**<br>White / coral | `#000000` | `#F4F4F0` | `#FF6B4A` |
+| <img src="docs/colori/03-amber.png" width="150" alt="Amber"> | **Ambra**<br>Amber | `#000000` | `#FFB733` | `#FFE0A6` |
+| <img src="docs/colori/04-aqua.png" width="150" alt="Aquamarine"> | **Acquamarina**<br>Aquamarine | `#000000` | `#7FFFD4` | `#F4F4F0` |
+| <img src="docs/colori/05-turquoise.png" width="150" alt="Turquoise"> | **Turchese**<br>Turquoise | `#000000` | `#40E0D0` | `#FFC24A` |
+| <img src="docs/colori/06-red.png" width="150" alt="Night red"> | **Rosso notte**<br>Night red | `#000000` | `#FF5A4F` | `#FF9C94` |
+| <img src="docs/colori/07-ice.png" width="150" alt="Ice"> | **Ghiaccio**<br>Ice | `#0B1524` | `#D6E8FF` | `#6FB4FF` |
+| <img src="docs/colori/08-paper.png" width="150" alt="Light"> | **Chiaro**<br>Light | `#E6E8E1` | `#16181A` | `#C23A1C` |
+| <img src="docs/colori/09-suunto.png" width="150" alt="Suunto style"> | **Stile Suunto**<br>Suunto style | `#000000` | `#FFFFFF` | `#147EAB` |
+| <img src="docs/colori/10-olive.png" width="150" alt="Palest olive"> | **Oliva chiarissimo**<br>Palest olive | `#000000` | `#F0F3DC` | `#E9EDB8` |
+
+</details>
+
+The pictures are generated from the watch face file with sample data. Widget icons may differ from one watch to another.
+
+## Installation
+
+You need a computer with [ADB](https://developer.android.com/tools/adb), and the watch and computer on the same Wi-Fi network.
+
+1. Download `Punto-1.0.5.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
+2. On the watch, open the device information in Settings and tap the build number 7 times. **Developer options** appears.
+3. In Developer options turn on **ADB debugging** and **Wireless debugging**, then choose to pair a new device.
+4. On the computer, using the address and code shown on the watch:
+
+   ```
+   adb pair IP:PAIRING_PORT
+   adb connect IP:PORT
+   adb install -r Punto-1.0.5.apk
+   ```
+
+5. Press and hold the current watch face, scroll until you can add a new one, and pick **Punto**.
+
+Menu names vary slightly between brands. It is a good idea to turn wireless debugging off when you are done.
+
+**Customise:** press and hold the watch face and open its settings to change **Colori** (colours) and the widgets.
+
+**Uninstall:** `adb uninstall com.puntowatch.watchface`
+
+## FAQ
+
+**Are km and kcal accurate?** No, they are estimates based on steps: 75 cm and 0.04 kcal per step. Wear OS 4 does not provide this data to watch faces. You can change both values at the top of `tools/gen_watchface.py` and rebuild.
+
+**Heart rate shows "--".** The watch has no reading yet: put it on and wait a moment.
+
+**I still see the old version after an update.** Switch to another watch face, then back to Punto.
+
+**An icon does nothing.** Your watch may not have an app for that function.
+
+**Can the large clock use 24-hour time, or the labels another language?** Not yet: the large clock is 12-hour and the labels are in Italian.
+
+**Which watches does it work on?** It has been tested on a watch with a round 466×466 pixel display. It requires Wear OS 4 (Android 13, API 33) or later.
+
+## Privacy
+
+The watch face consists only of resources in [Watch Face Format](https://developer.android.com/training/wearables/wff): it contains no code, requests no permissions, and neither collects nor sends data. Steps and heart rate are read and drawn by the system.
+
+## For developers
+
+| Path | Contents |
+|---|---|
+| `app/src/main/res/raw/watchface.xml` | The watch face, generated by the script |
+| `tools/gen_watchface.py` | Layout, colours and text: edit this one |
+| `tools/build_assets.py` | Digits, fonts and icons |
+| `tools/render_preview.py` | PNG preview drawn from the XML |
+| `tools/render_gallery.py` | Images in the `docs` folder |
+| `tools/apkbuild.py`, `tools/apksign.py` | Build and signing without the Android SDK |
+
+**With Android SDK 34:** `gradle :app:assembleRelease`
+
+**Without the Android SDK** (Python 3 with `pillow`, `fonttools` and `cryptography`):
+
+```
+python3 tools/gen_watchface.py
+python3 tools/render_preview.py app/src/main/res/drawable-nodpi/preview.png
+python3 tools/apkbuild.py app/src/main build/unsigned.apk
+PUNTO_KEYSTORE_PASSWORD=... python3 tools/apksign.py sign build/unsigned.apk build/Punto.apk your-key.p12 alias
+```
+
+**Adding a colour:** append a line to `THEMES` in `tools/gen_watchface.py` (name, background, digits, accent) and its English name in `tools/render_gallery.py`.
+
+**Beware of large text:** on a real watch, text at size 117 was shrunk to about a third. That is why the clock digits are images.
+
+**Publishing a release:** raise `versionCode` and `versionName` in `app/build.gradle.kts` and `tools/apkbuild.py`, put the signed APK in `release/Punto-<version>.apk`, update `release/NOTE.md` and push to `main`. GitHub creates the tag and the release. Never commit the signing key.
+
+Reports and suggestions are welcome in [Issues](https://github.com/Bozinsky2023/Puunto/issues): please include the watch model, Wear OS version and, if possible, a screenshot.
+
+## Licences
+
+- Code: [GPL-3.0](LICENSE)
+- Dot digits and "Punto Matrix" font: original to this project, GPL-3.0
+- "Punto Text" font: derived from Barlow, [SIL OFL 1.1](FONT-LICENSE-OFL.txt)
+- Icons: Google Material Symbols, [Apache 2.0](assets/icons/LICENSE-Apache-2.0.txt)
+
+"Suunto" is a trademark of its owner. The "Stile Suunto" theme only echoes its colours: this project is not affiliated with or endorsed by Suunto.

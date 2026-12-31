@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Generates res/raw/watchface.xml and res/values/strings.xml (Watch Face Format v1, Wear OS 4)."""
+import itertools, math, os, re
+
+RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "res")
+STRIDE_KM = 0.00075      # stima: 75 cm a passo
+KCAL_STEP = 0.04         # stima: 40 kcal ogni 1000 passi
+
+# id, nome, sfondo, cifre, accento
+THEMES = [("mono", "Bianco", "#FF000000", "#FFF4F4F0", "#FFF4F4F0"),
+          ("coral", "Bianco / corallo", "#FF000000", "#FFF4F4F0", "#FFFF6B4A"),
+          ("amber", "Ambra", "#FF000000", "#FFFFB733", "#FFFFE0A6"),
+          ("aqua", "Acquamarina", "#FF000000", "#FF7FFFD4", "#FFF4F4F0"),
+          ("turquoise", "Turchese", "#FF000000", "#FF40E0D0", "#FFFFC24A"),
+          ("red", "Rosso notte", "#FF000000", "#FFFF5A4F", "#FFFF9C94"),
+          ("ice", "Ghiaccio", "#FF0B1524", "#FFD6E8FF", "#FF6FB4FF"),
+          ("paper", "Chiaro", "#FFE6E8E1", "#FF16181A", "#FFC23A1C"),
+          ("suunto", "Stile Suunto", "#FF000000", "#FFFFFFFF", "#FF147EAB"),
+          ("olive", "Oliva chiarissimo", "#FF000000", "#FFF0F3DC", "#FFE9EDB8")]
+BG, FG, AC = (f"[CONFIGURATION.themeColor.{i}]" for i in range(3))
+DOW = ["DOM", "LUN", "MAR", "MER", "GIO", "VEN", "SAB"]
+MON = ["GEN", "FEB", "MAR", "APR", "MAG", "GIU", "LUG", "AGO", "SET", "OTT", "NOV", "DIC"]
+TXT, DOT = "punto_text", "punto_matrix"
+
+def esc(s): return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+def tpl(fmt, *ex): return f"<Template>{fmt}" + "".join(f'<Parameter expression="{esc(e)}"/>' for e in ex) + "</Template>"
+def text(x, y, w, h, font, size, color, content, align="CENTER", alpha=255, extra=""):
+    a = f' alpha="{alpha}"' if alpha != 255 else ""
+    return (f'<PartText x="{x}" y="{y}" width="{w}" height="{h}"{a}>{extra}<Text align="{align}">'
+            f'<Font family="{font}" size="{size}" color="{color}">{content}</Font></Text></PartText>')
+def launch(t): return f'<Launch target="{t}"/>'
+def image(x, y, s, res, color, alpha=255):
+    return (f'<PartImage x="{x}" y="{y}" width="{s}" height="{s}" tintColor="{color}" alpha="{alpha}">'
+            f'<Image resource="{res}"/></PartImage>')
+def cond(x, y, w, h, cases, default):
+    """cases: [(expression, body)]"""
+    ex = "".join(f'<Expression name="e{i}">{esc(e)}</Expression>' for i, (e, _) in enumerate(cases))
+    cm = "".join(f'<Compare expression="e{i}">{b}</Compare>' for i, (_, b) in enumerate(cases))
+    return (f'<Group name="G" x="{x}" y="{y}" width="{w}" height="{h}"><Condition><Expressions>{ex}</Expressions>'
+            f'{cm}<Default>{default}</Default></Condition></Group>')
+def clock(x, y, w, h, hf, size, color):
+    return (f'<DigitalClock x="{x}" y="{y}" width="{w}" height="{h}"><TimeText format="hh:mm" hourFormat="{hf}" '
+            f'align="CENTER" x="0" y="0" width="{w}" height="{h}"><Font family="{DOT}" size="{size}" color="{color}"/>'
+            f'</TimeText></DigitalClock>')
+
+def date(color, y):
+    d = lambda s: text(0, 0, 54, 30, TXT, 23, color, s, "END")
+    m = lambda s: text(0, 0, 54, 30, TXT, 23, color, s, "START")
+    return (cond(150, y, 54, 30, [(f"[DAY_OF_WEEK] == {i+1}", d(DOW[i])) for i in range(6)], d(DOW[6]))
+            + text(201, y, 48, 30, TXT, 23, color, tpl("%s", "[DAY]"))
+            + cond(246, y, 54, 30, [(f"[MONTH] == {i+1}", m(MON[i])) for i in range(11)], m(MON[11])))
+
+def seconds_ring():
+    o = ""
+    for i in range(60):
+        r = 4.0 if i % 5 == 0 else 2.5
+        a = math.radians(i * 6 - 90)
+        cx, cy = 225 + 215 * math.cos(a), 225 + 215 * math.sin(a)
+        o += f'<Ellipse x="{cx-r:.2f}" y="{cy-r:.2f}" width="{2*r}" height="{2*r}"><Fill color="{AC}"/></Ellipse>'
+    ring = f'<PartDraw x="0" y="0" width="450" height="450">{o}</PartDraw>'
+    # an arc in the background colour dims the dots of the seconds still to come
+    veil = (f'<PartDraw x="0" y="0" width="450" height="450" alpha="190"><Arc centerX="225" centerY="225" width="430" '
+            f'height="430" startAngle="3" endAngle="357"><Transform target="startAngle" value="[SECOND] * 6 + 3"/>'
+            f'<Stroke color="{BG}" thickness="12"/></Arc></PartDraw>')
+    return ring + veil
+
+def gauge(x, y, icon, percent, target):
+    """Icon + 10 dots; the veil slides right as the value grows."""
+    dots = "".join(f'<Ellipse x="{i*10+1}" y="5" width="7" height="7"><Fill color="{AC}"/></Ellipse>' for i in range(10))
+    veil = (f'<PartDraw x="22" y="0" width="100" height="17" alpha="190"><Rectangle x="0" y="0" width="100" height="17">'
+            f'<Transform target="x" value="round({percent} / 10) * 10"/><Fill color="{BG}"/></Rectangle></PartDraw>')
+    lay = f'<PartDraw x="22" y="0" width="100" height="17">{dots}</PartDraw>' + veil
+    return (f'<Group name="G" x="{x}" y="{y}" width="122" height="18">' + (launch(target) if target else "")
+            + image(0, 0, 18, icon, FG, 200) + lay + "</Group>")
+
+def metric(cx, y, label, body_expr, zero=None, target=None):
+    w = 88
+    val = text(0, 0, w, 32, TXT, 28, FG, tpl("%s", body_expr))
+    if zero:
+        val = cond(0, 0, w, 32, [(zero, text(0, 0, w, 32, TXT, 28, FG, "--"))], val)
+    return (f'<Group name="G" x="{cx - w//2}" y="{y}" width="{w}" height="48">' + (launch(target) if target else "")
+            + val + text(0, 29, w, 18, TXT, 14, FG, label, alpha=185) + "</Group>")
+
+def shortcut(cx, y, icon, target):
+    return (f'<Group name="G" x="{cx-23}" y="{y}" width="46" height="46">{launch(target)}'
+            f'<PartDraw x="0" y="0" width="46" height="46" alpha="34"><Ellipse x="0" y="0" width="46" height="46">'
+            f'<Fill color="{FG}"/></Ellipse></PartDraw>{image(10, 10, 26, icon, FG)}</Group>')
+
+def slot(sid, name, x, y, provider):
+    w, h = 68, 52
+    img = '<PartImage x="14" y="6" width="40" height="40"%s><Image resource="[COMPLICATION.%s]"/></PartImage>'
+    body = (f'<PartImage x="24" y="1" width="20" height="20" tintColor="{FG}"><Image '
+            f'resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/></PartImage>'
+            + text(0, 24, w, 24, TXT, 19, FG, tpl("%s", "[COMPLICATION.TEXT]")))
+    comps = ('<Complication type="MONOCHROMATIC_IMAGE">' + img % (f' tintColor="{FG}"', "MONOCHROMATIC_IMAGE") + "</Complication>"
+             '<Complication type="SMALL_IMAGE">' + img % ("", "SMALL_IMAGE") + "</Complication>"
+             + "".join(f'<Complication type="{t}">{body}</Complication>' for t in ("SHORT_TEXT", "RANGED_VALUE")))
+    return (f'<ComplicationSlot slotId="{sid}" name="{name}" displayName="@string/slot_{name}" x="{x}" y="{y}" width="{w}" '
+            f'height="{h}" supportedTypes="SHORT_TEXT RANGED_VALUE MONOCHROMATIC_IMAGE SMALL_IMAGE" isCustomizable="TRUE">'
+            f'<DefaultProviderPolicy defaultSystemProvider="{provider}" defaultSystemProviderType="SHORT_TEXT"/>'
+            f'<BoundingBox x="0" y="0" width="{w}" height="{h}"/>{comps}</ComplicationSlot>')
+
+DIGIT_X, DIGIT_Y, DW, DH = (35, 123, 254, 342), 150, 73, 102
+
+def pic(res, color, x=0, y=DIGIT_Y, w=DW, alpha=255):
+    return (f'<PartImage x="{x}" y="{y}" width="{w}" height="{DH}" tintColor="{color}" alpha="{alpha}">'
+            f'<Image resource="{res}"/></PartImage>')
+
+def big_time(color, off=False):
+    """12 h time made of images, so its size never depends on the text engine."""
+    d = lambda n: pic(f"d{n}", color, y=0)
+    tens = [(f"([MINUTE] >= {n*10}) && ([MINUTE] < {n*10+10})", d(n)) for n in range(5)]
+    unit = lambda src: [(f"([{src}] % 10) == {n}", d(n)) for n in range(9)]
+    cases = [([("[HOUR_1_12] >= 10", d(1))], d(0)), (unit("HOUR_1_12"), d(9)), (tens, d(5)), (unit("MINUTE"), d(9))]
+    o = "".join(pic("d_off", color, x, alpha=30) for x in DIGIT_X) if off else ""
+    o += "".join(cond(x, DIGIT_Y, DW, DH, c, dflt) for x, (c, dflt) in zip(DIGIT_X, cases))
+    return o + pic("d_colon", color, 213, w=24)
+
+def ampm(color):
+    t = lambda s: text(0, 0, 44, 20, TXT, 17, color, s)
+    return cond(203, 232, 44, 20, [("[AMPM_STATE] == 0", t("AM"))], t("PM"))
+
+def active():
+    o = [seconds_ring(), f'<Group name="G" x="140" y="40" width="170" height="32">{launch("CALENDAR")}'
+         + re.sub(r'x="(\d+)" y="40"', lambda m: f'x="{int(m[1]) - 140}" y="0"', date(FG, 40)) + "</Group>"]
+    o.append(clock(164, 88, 135, 38, "24", 36, AC))
+    o.append(big_time(FG, off=True))
+    o.append(ampm(AC))
+    my = 263
+    o.append(metric(90, my, "PASSI", "[STEP_COUNT]"))
+    o.append(metric(180, my, "KM", f'numberFormat("0.00", [STEP_COUNT] * {STRIDE_KM})'))
+    o.append(metric(270, my, "KCAL", f'numberFormat("0", [STEP_COUNT] * {KCAL_STEP})'))
+    o.append(metric(360, my, "BPM", "[HEART_RATE]", zero="[HEART_RATE] <= 0", target="HEALTH_HEART_RATE"))
+    o.append(gauge(93, 320, "ic_steps", "clamp([STEP_PERCENT], 0, 100)", None))
+    o.append(gauge(237, 320, "ic_battery", "[BATTERY_PERCENT]", "BATTERY_STATUS"))
+    for cx, ic, tg in ((144, "ic_phone", "PHONE"), (198, "ic_message", "MESSAGE"),
+                       (252, "ic_music", "MUSIC_PLAYER"), (306, "ic_settings", "SETTINGS")):
+        o.append(shortcut(cx, 350, ic, tg))
+    return "\n".join(o)
+
+def ambient():
+    return date("#FF8E9399", 84) + big_time("#FFB9BDC2") + ampm("#FF8E9399")
+
+def main():
+    opts = "".join(f'<ColorOption id="{i}" displayName="@string/theme_{k}" colors="{b} {f} {a}"/>'
+                   for i, (k, _, b, f, a) in enumerate(THEMES))
+    xml = f'''<?xml version="1.0" encoding="utf-8"?>
+<!-- Punto: Watch Face Format v1 (Wear OS 4+). Generated by tools/gen_watchface.py -->
+<WatchFace width="450" height="450" clipShape="CIRCLE">
+<Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+<Metadata key="PREVIEW_TIME" value="22:48:36"/>
+<UserConfigurations>
+<ColorConfiguration id="themeColor" displayName="@string/cfg_theme" defaultValue="0">{opts}</ColorConfiguration>
+</UserConfigurations>
+<Scene backgroundColor="#FF000000">
+<Group name="active" x="0" y="0" width="450" height="450" alpha="255">
+<Variant mode="AMBIENT" target="alpha" value="0"/>
+<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0" width="450" height="450"><Fill color="{BG}"/></Rectangle></PartDraw>
+{active()}
+</Group>
+{slot(0, "left", 82, 80, "SUNRISE_SUNSET")}
+{slot(1, "right", 300, 80, "UNREAD_NOTIFICATION_COUNT")}
+<Group name="ambient" x="0" y="0" width="450" height="450" alpha="0">
+<Variant mode="AMBIENT" target="alpha" value="255"/>
+<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0" width="450" height="450"><Fill color="#FF000000"/></Rectangle></PartDraw>
+{ambient()}
+</Group>
+</Scene>
+</WatchFace>
+'''
+    n = itertools.count(1)
+    xml = re.sub(r'<Group name="G"', lambda m: f'<Group name="g{next(n)}"', xml)
+    open(os.path.join(RES, "raw", "watchface.xml"), "w").write(xml)
+    s = {"app_name": "Punto", "cfg_theme": "Colori", "slot_left": "In alto a sinistra", "slot_right": "In alto a destra"}
+    s.update({f"theme_{k}": v for k, v, *_ in THEMES})
+    open(os.path.join(RES, "values", "strings.xml"), "w").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+        + "".join(f'    <string name="{k}">{v}</string>\n' for k, v in s.items()) + "</resources>\n")
+
+if __name__ == "__main__":
+    main()

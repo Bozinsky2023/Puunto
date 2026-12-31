@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Punto</string>
+    <string name="cfg_theme">Colori</string>
+    <string name="slot_left">In alto a sinistra</string>
+    <string name="slot_right">In alto a destra</string>
+    <string name="theme_mono">Bianco</string>
+    <string name="theme_coral">Bianco / corallo</string>
+    <string name="theme_amber">Ambra</string>
+    <string name="theme_aqua">Acquamarina</string>
+    <string name="theme_turquoise">Turchese</string>
+    <string name="theme_red">Rosso notte</string>
+    <string name="theme_ice">Ghiaccio</string>
+    <string name="theme_paper">Chiaro</string>
+    <string name="theme_suunto">Stile Suunto</string>
+    <string name="theme_olive">Oliva chiarissimo</string>
+</resources>
