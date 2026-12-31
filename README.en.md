@@ -10,7 +10,7 @@ A dot-matrix digital watch face for smartwatches running **Wear OS 4 or later**.
 
 ## What it shows
 
-- **Time:** large clock in 12 or 24-hour format, as you prefer; the small one shows the other format
+- **Time:** large clock in 12 or 24-hour format, as you prefer; the small one shows the other format or a second time zone
 - **Seconds:** 60 dots around the edge that light up one by one
 - **Date:** weekday, day and month
 - **Activity:** steps, km, kcal and heart rate
@@ -62,7 +62,7 @@ The pictures are generated from the watch face file with sample data. Widget ico
 
 You need a computer with [ADB](https://developer.android.com/tools/adb), and the watch and computer on the same Wi-Fi network.
 
-1. Download `Puunto-1.0.7.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Download `Puunto-1.0.8.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. On the watch, open the device information in Settings and tap the build number 7 times. **Developer options** appears.
 3. In Developer options turn on **ADB debugging** and **Wireless debugging**, then choose to pair a new device.
 4. On the computer, using the address and code shown on the watch:
@@ -70,14 +70,14 @@ You need a computer with [ADB](https://developer.android.com/tools/adb), and the
    ```
    adb pair IP:PAIRING_PORT
    adb connect IP:PORT
-   adb install -r Puunto-1.0.7.apk
+   adb install -r Puunto-1.0.8.apk
    ```
 
 5. Press and hold the current watch face, scroll until you can add a new one, and pick **Puunto**.
 
 Menu names vary slightly between brands. It is a good idea to turn wireless debugging off when you are done.
 
-**Customise:** press and hold the watch face and open its settings to change **Colori** (colours), **Formato 24 ore** (24-hour format) and the widgets.
+**Customise:** press and hold the watch face and open its settings to change **Colori** (colours), **Formato 24 ore** (24-hour format), **Secondo fuso orario** (second time zone) and the widgets.
 
 **Uninstall:** `adb uninstall com.puunto.watchface`
 
@@ -96,6 +96,12 @@ Menu names vary slightly between brands. It is a good idea to turn wireless debu
 **How do I switch between 12 and 24-hour time?** Turn on **Formato 24 ore** in the watch face settings. The small clock then switches to 12-hour time with AM/PM.
 
 <img src="docs/24-ore.png" width="260" alt="The watch face with the large clock in 24-hour format">
+
+**How do I see the time in another country?** Pick a city under **Secondo fuso orario** in the watch face settings: the small clock at the top switches to that city, in 24-hour format and with its code beside it. Daylight saving time is handled automatically. When you travel, the large clock follows your location, so pick your home city to keep an eye on the time there.
+
+<img src="docs/fuso-orario.png" width="260" alt="The watch face with New York time at the top">
+
+Available cities, with the Italian name shown on the watch where it differs: Rome (*Roma*), UTC, Anchorage, Athens (*Atene*), Auckland, Azores (*Azzorre*), Bangkok, Bogota (*Bogotà*), Buenos Aires, Canary Islands (*Canarie*), Caracas, Chicago, Mexico City (*Città del Messico*), Dhaka (*Dacca*), Delhi, Denver, Dubai, Jakarta (*Giacarta*), Hong Kong, Honolulu, Cairo (*Il Cairo*), Istanbul, Johannesburg, Karachi, Lagos, Lisbon (*Lisbona*), London (*Londra*), Los Angeles, Maldives (*Maldive*), Mauritius, Moscow (*Mosca*), Nairobi, New York, Beijing (*Pechino*), Perth, Reykjavik, Sao Paulo (*San Paolo*), Santiago, Seoul (*Seul*), Singapore, Sydney, Tokyo. Adding one takes a single line in `ZONES`, in `tools/gen_watchface.py`.
 
 **Can the labels be in another language?** Not yet: they are in Italian.
 

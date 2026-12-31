@@ -17,6 +17,29 @@ THEMES = [("mono", "Bianco", "#FF000000", "#FFF4F4F0", "#FFF4F4F0"),
           ("paper", "Chiaro", "#FFE6E8E1", "#FF16181A", "#FFC23A1C"),
           ("suunto", "Stile Suunto", "#FF000000", "#FFFFFFFF", "#FF147EAB"),
           ("olive", "Oliva chiarissimo", "#FF000000", "#FFF0F3DC", "#FFE9EDB8")]
+# sigla, nome, nome inglese, fuso IANA (l'ora legale la gestisce il sistema)
+ZONES = [("ROM", "Roma", "Rome", "Europe/Rome"), ("UTC", "UTC", "UTC", "Etc/UTC"),
+         ("ANC", "Anchorage", "Anchorage", "America/Anchorage"), ("ATH", "Atene", "Athens", "Europe/Athens"),
+         ("AKL", "Auckland", "Auckland", "Pacific/Auckland"), ("PDL", "Azzorre", "Azores", "Atlantic/Azores"),
+         ("BKK", "Bangkok", "Bangkok", "Asia/Bangkok"), ("BOG", "Bogotà", "Bogota", "America/Bogota"),
+         ("BUE", "Buenos Aires", "Buenos Aires", "America/Argentina/Buenos_Aires"),
+         ("LPA", "Canarie", "Canary Islands", "Atlantic/Canary"), ("CCS", "Caracas", "Caracas", "America/Caracas"),
+         ("CHI", "Chicago", "Chicago", "America/Chicago"), ("MEX", "Città del Messico", "Mexico City", "America/Mexico_City"),
+         ("DAC", "Dacca", "Dhaka", "Asia/Dhaka"), ("DEL", "Delhi", "Delhi", "Asia/Kolkata"),
+         ("DEN", "Denver", "Denver", "America/Denver"), ("DXB", "Dubai", "Dubai", "Asia/Dubai"),
+         ("JKT", "Giacarta", "Jakarta", "Asia/Jakarta"), ("HKG", "Hong Kong", "Hong Kong", "Asia/Hong_Kong"),
+         ("HNL", "Honolulu", "Honolulu", "Pacific/Honolulu"), ("CAI", "Il Cairo", "Cairo", "Africa/Cairo"),
+         ("IST", "Istanbul", "Istanbul", "Europe/Istanbul"), ("JNB", "Johannesburg", "Johannesburg", "Africa/Johannesburg"),
+         ("KHI", "Karachi", "Karachi", "Asia/Karachi"), ("LOS", "Lagos", "Lagos", "Africa/Lagos"),
+         ("LIS", "Lisbona", "Lisbon", "Europe/Lisbon"), ("LON", "Londra", "London", "Europe/London"),
+         ("LAX", "Los Angeles", "Los Angeles", "America/Los_Angeles"), ("MLE", "Maldive", "Maldives", "Indian/Maldives"),
+         ("MRU", "Mauritius", "Mauritius", "Indian/Mauritius"), ("MOW", "Mosca", "Moscow", "Europe/Moscow"),
+         ("NBO", "Nairobi", "Nairobi", "Africa/Nairobi"), ("NYC", "New York", "New York", "America/New_York"),
+         ("BJS", "Pechino", "Beijing", "Asia/Shanghai"), ("PER", "Perth", "Perth", "Australia/Perth"),
+         ("REK", "Reykjavik", "Reykjavik", "Atlantic/Reykjavik"), ("SAO", "San Paolo", "Sao Paulo", "America/Sao_Paulo"),
+         ("SCL", "Santiago", "Santiago", "America/Santiago"), ("SEL", "Seul", "Seoul", "Asia/Seoul"),
+         ("SIN", "Singapore", "Singapore", "Asia/Singapore"), ("SYD", "Sydney", "Sydney", "Australia/Sydney"),
+         ("TYO", "Tokyo", "Tokyo", "Asia/Tokyo")]
 BG, FG, AC = (f"[CONFIGURATION.themeColor.{i}]" for i in range(3))
 DOW = ["DOM", "LUN", "MAR", "MER", "GIO", "VEN", "SAB"]
 MON = ["GEN", "FEB", "MAR", "APR", "MAG", "GIU", "LUG", "AGO", "SET", "OTT", "NOV", "DIC"]
@@ -38,8 +61,9 @@ def cond(x, y, w, h, cases, default):
     cm = "".join(f'<Compare expression="e{i}">{b}</Compare>' for i, (_, b) in enumerate(cases))
     return (f'<Group name="G" x="{x}" y="{y}" width="{w}" height="{h}"><Condition><Expressions>{ex}</Expressions>'
             f'{cm}<Default>{default}</Default></Condition></Group>')
-def clock(x, y, w, h, hf, size, color):
-    return (f'<DigitalClock x="{x}" y="{y}" width="{w}" height="{h}"><TimeText format="hh:mm" hourFormat="{hf}" '
+def clock(x, y, w, h, hf, size, color, zone=None):
+    return (f'<DigitalClock x="{x}" y="{y}" width="{w}" height="{h}">'
+            + (f'<Localization timeZone="{zone}"/>' if zone else "") + f'<TimeText format="hh:mm" hourFormat="{hf}" '
             f'align="CENTER" x="0" y="0" width="{w}" height="{h}"><Font family="{DOT}" size="{size}" color="{color}"/>'
             f'</TimeText></DigitalClock>')
 
@@ -113,6 +137,20 @@ def by_format(h24, h12):
     return (f'<BooleanConfiguration id="use24h"><BooleanOption id="TRUE">{g(h24)}</BooleanOption>'
             f'<BooleanOption id="FALSE">{g(h12)}</BooleanOption></BooleanConfiguration>')
 
+def second_zone():
+    """City clock drawn over the normal small clock, on a patch of background colour. Covering it
+    keeps this option independent from use24h, so the two are never nested. Always 24 h: no AM/PM."""
+    patch = (f'<PartDraw x="150" y="86" width="149" height="42"><Rectangle x="0" y="0" width="149" height="42">'
+             f'<Fill color="{BG}"/></Rectangle></PartDraw>')
+    g = lambda b: f'<Group name="G" x="0" y="0" width="450" height="450">{b}</Group>'
+    off = (f'<PartDraw x="224" y="86" width="2" height="1" alpha="0"><Rectangle x="0" y="0" width="2" height="1">'
+           f'<Fill color="{BG}"/></Rectangle></PartDraw>')
+    o = f'<ListOption id="OFF">{g(off)}</ListOption>'
+    for code, _, _, zone in ZONES:
+        o += (f'<ListOption id="{code}">' + g(patch + clock(144, 88, 135, 38, "24", 36, AC, zone)
+              + text(268, 105, 31, 20, TXT, 15, AC, code, "END")) + "</ListOption>")
+    return f'<ListConfiguration id="zone">{o}</ListConfiguration>'
+
 def big_digits(color, first, cases):
     return "".join(cond(x, DIGIT_Y, DW, DH, c, dflt) for x, (c, dflt) in zip(DIGIT_X[first:], cases))
 
@@ -143,6 +181,7 @@ def active():
     # the small clock always shows the other format; AM/PM follows whichever is the 12 h one
     o.append(by_format(big_hours(FG, True) + clock(150, 88, 135, 38, "12", 36, AC) + ampm(AC, 271, 105, 27, 15),
                        big_hours(FG, False) + clock(164, 88, 135, 38, "24", 36, AC) + ampm(AC)))
+    o.append(second_zone())
     my = 263
     o.append(metric(90, my, "PASSI", "[STEP_COUNT]"))
     o.append(metric(180, my, "KM", f'numberFormat("0.00", [STEP_COUNT] * {STRIDE_KM})'))
@@ -162,6 +201,7 @@ def ambient():
 def main():
     opts = "".join(f'<ColorOption id="{i}" displayName="@string/theme_{k}" colors="{b} {f} {a}"/>'
                    for i, (k, _, b, f, a) in enumerate(THEMES))
+    zones = "".join(f'<ListOption id="{c}" displayName="@string/zone_{c.lower()}"/>' for c, *_ in ZONES)
     xml = f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- Puunto: Watch Face Format v1 (Wear OS 4+). Generated by tools/gen_watchface.py -->
 <WatchFace width="450" height="450" clipShape="CIRCLE">
@@ -170,6 +210,7 @@ def main():
 <UserConfigurations>
 <ColorConfiguration id="themeColor" displayName="@string/cfg_theme" defaultValue="0">{opts}</ColorConfiguration>
 <BooleanConfiguration id="use24h" displayName="@string/cfg_24h" defaultValue="FALSE"/>
+<ListConfiguration id="zone" displayName="@string/cfg_zone" defaultValue="OFF"><ListOption id="OFF" displayName="@string/zone_off"/>{zones}</ListConfiguration>
 </UserConfigurations>
 <Scene backgroundColor="#FF000000">
 <Group name="active" x="0" y="0" width="450" height="450" alpha="255">
@@ -190,8 +231,9 @@ def main():
     n = itertools.count(1)
     xml = re.sub(r'<Group name="G"', lambda m: f'<Group name="g{next(n)}"', xml)
     open(os.path.join(RES, "raw", "watchface.xml"), "w").write(xml)
-    s = {"app_name": "Puunto", "cfg_theme": "Colori", "cfg_24h": "Formato 24 ore", "slot_left": "In alto a sinistra", "slot_right": "In alto a destra"}
+    s = {"app_name": "Puunto", "cfg_theme": "Colori", "cfg_24h": "Formato 24 ore", "cfg_zone": "Secondo fuso orario", "zone_off": "Spento", "slot_left": "In alto a sinistra", "slot_right": "In alto a destra"}
     s.update({f"theme_{k}": v for k, v, *_ in THEMES})
+    s.update({f"zone_{c.lower()}": f"{n} ({c})" if n != c else n for c, n, *_ in ZONES})
     open(os.path.join(RES, "values", "strings.xml"), "w").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
         + "".join(f'    <string name="{k}">{v}</string>\n' for k, v in s.items()) + "</resources>\n")
 

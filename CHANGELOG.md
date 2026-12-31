@@ -1,5 +1,9 @@
 # Novità / Changelog
 
+## 1.0.8
+- 🇮🇹 Nuova opzione "Secondo fuso orario": l'ora piccola può mostrare l'ora di una città a scelta tra 42.
+- 🇬🇧 New "Secondo fuso orario" option: the small clock can show the time in one of 42 cities.
+
 ## 1.0.7
 - 🇮🇹 Nuova opzione "Formato 24 ore" per l'ora grande. L'ora piccola mostra l'altro formato.
 - 🇬🇧 New "Formato 24 ore" option for a 24-hour large clock. The small clock shows the other format.

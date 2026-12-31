@@ -10,7 +10,7 @@ Quadrante digitale a matrice di punti per smartwatch con **Wear OS 4 o successiv
 
 ## Cosa mostra
 
-- **Ora:** grande in 12 o 24 ore, a scelta; quella piccola mostra l'altro formato
+- **Ora:** grande in 12 o 24 ore, a scelta; quella piccola mostra l'altro formato oppure un secondo fuso orario
 - **Secondi:** 60 punti sul bordo che si accendono uno alla volta
 - **Data:** giorno della settimana, giorno e mese
 - **Attività:** passi, km, kcal e battito cardiaco
@@ -60,7 +60,7 @@ Le immagini sono generate dal file del quadrante con dati di esempio. Le icone d
 
 Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e orologio e computer sulla stessa rete Wi-Fi.
 
-1. Scarica `Puunto-1.0.7.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Scarica `Puunto-1.0.8.apk` dalla [pagina delle release](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. Sull'orologio apri le informazioni sul dispositivo nelle Impostazioni e tocca 7 volte il numero di build. Compaiono le **Opzioni sviluppatore**.
 3. Nelle Opzioni sviluppatore attiva **Debug ADB** e **Debug wireless**, poi scegli l'associazione di un nuovo dispositivo.
 4. Sul computer, con l'indirizzo e il codice mostrati dall'orologio:
@@ -68,14 +68,14 @@ Ti servono un computer con [ADB](https://developer.android.com/tools/adb), e oro
    ```
    adb pair IP:PORTA_ASSOCIAZIONE
    adb connect IP:PORTA
-   adb install -r Puunto-1.0.7.apk
+   adb install -r Puunto-1.0.8.apk
    ```
 
 5. Tieni premuto il quadrante attuale, scorri fino ad aggiungerne uno nuovo e scegli **Puunto**.
 
 I nomi delle voci cambiano un po' da una marca all'altra. Finito, conviene disattivare il debug wireless.
 
-**Personalizzare:** tieni premuto il quadrante e apri la personalizzazione per cambiare **Colori**, **Formato 24 ore** e widget.
+**Personalizzare:** tieni premuto il quadrante e apri la personalizzazione per cambiare **Colori**, **Formato 24 ore**, **Secondo fuso orario** e widget.
 
 **Disinstallare:** `adb uninstall com.puunto.watchface`
 
@@ -94,6 +94,12 @@ I nomi delle voci cambiano un po' da una marca all'altra. Finito, conviene disat
 **Come passo da 12 a 24 ore?** Nella personalizzazione del quadrante attiva **Formato 24 ore**. L'ora piccola passa al formato 12 ore con AM/PM.
 
 <img src="docs/24-ore.png" width="260" alt="Il quadrante con l'ora grande in 24 ore">
+
+**Come vedo l'ora di un altro Paese?** Nella personalizzazione scegli una città in **Secondo fuso orario**: l'ora piccola in alto passa a quella città, in formato 24 ore e con la sua sigla accanto. L'ora legale si aggiorna da sola. Quando sei all'estero l'ora grande segue il posto in cui ti trovi, quindi scegli **Roma** per tenere d'occhio l'ora italiana.
+
+<img src="docs/fuso-orario.png" width="260" alt="Il quadrante con l'ora di New York in alto">
+
+Città disponibili: Roma, UTC, Anchorage, Atene, Auckland, Azzorre, Bangkok, Bogotà, Buenos Aires, Canarie, Caracas, Chicago, Città del Messico, Dacca, Delhi, Denver, Dubai, Giacarta, Hong Kong, Honolulu, Il Cairo, Istanbul, Johannesburg, Karachi, Lagos, Lisbona, Londra, Los Angeles, Maldive, Mauritius, Mosca, Nairobi, New York, Pechino, Perth, Reykjavik, San Paolo, Santiago, Seul, Singapore, Sydney, Tokyo. Per aggiungerne una basta una riga in `ZONES`, in `tools/gen_watchface.py`.
 
 **I testi possono essere in un'altra lingua?** Non ancora: sono in italiano.
 
