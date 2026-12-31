@@ -94,28 +94,39 @@ def bezel():
             + part(arc("secondsColor", 5.7, '<Transform target="endAngle" value="[SECOND] * 6 + 5.7"/>'))
             + layer("ticks_mask", BG) + layer("ticks_main", "[CONFIGURATION.mainColor.0]"))
 
-def dots10(x, percent):
-    """10 dots; the veil slides right as the value grows."""
-    dots = "".join(f'<Ellipse x="{i*10+1}" y="5" width="7" height="7"><Fill color="{AC}"/></Ellipse>' for i in range(10))
-    veil = (f'<PartDraw x="{x}" y="0" width="100" height="17" alpha="190"><Rectangle x="0" y="0" width="100" height="17">'
-            f'<Transform target="x" value="round({percent} / 10) * 10"/><Fill color="{BG}"/></Rectangle></PartDraw>')
-    return f'<PartDraw x="{x}" y="0" width="100" height="17">{dots}</PartDraw>' + veil
+DOT_P, DOT_D = 9, 6.4        # pitch and size of the dots in the two progress bars
 
-def steps_gauge(x, y):
-    return (f'<Group name="G" x="{x}" y="{y}" width="122" height="18">' + image(0, 0, 18, "ic_steps", FG, 200)
-            + dots10(22, "clamp([STEP_PERCENT], 0, 100)") + "</Group>")
+def dots10(x, y, percent, mirror=False):
+    """10 dots; the veil slides away as the value grows, leftwards in the mirrored bar."""
+    w, o = DOT_P * 10, (DOT_P - DOT_D) / 2
+    dots = "".join(f'<Ellipse x="{i*DOT_P+o:.1f}" y="1" width="{DOT_D}" height="{DOT_D}"><Fill color="{AC}"/></Ellipse>' for i in range(10))
+    move = f"round({percent} / 10) * {-DOT_P if mirror else DOT_P}"
+    veil = (f'<PartDraw x="{x}" y="{y}" width="{w}" height="9" alpha="190"><Rectangle x="0" y="0" width="{w}" height="9">'
+            f'<Transform target="x" value="{move}"/><Fill color="{BG}"/></Rectangle></PartDraw>')
+    return f'<PartDraw x="{x}" y="{y}" width="{w}" height="9">{dots}</PartDraw>' + veil
 
-def battery_gauge(x, y):
-    """Battery icon centred between the two bars, then the battery bar and the percentage."""
-    def value(num_w):        # "%" is fixed text, since "%%" in a Template is undocumented
-        return ('<Group name="G" x="0" y="0" width="58" height="22">'
-                + text(0, 0, num_w + 6, 22, TXT, 18, FG, tpl("%s", "[BATTERY_PERCENT]"), "END")
-                + text(num_w + 7, 0, 18, 22, TXT, 18, FG, "%", "START") + "</Group>")
-    return (f'<Group name="G" x="{x}" y="{y}" width="184" height="22">' + launch("BATTERY_STATUS")
-            + image(0, 3, 18, "ic_battery", FG, 200)
-            + f'<Group name="G" x="25" y="3" width="100" height="18">{dots10(0, "[BATTERY_PERCENT]")}</Group>'
-            + cond(124, 0, 58, 22, [("[BATTERY_PERCENT] >= 100", value(27)), ("[BATTERY_PERCENT] < 10", value(9))], value(18))
-            + "</Group>")
+STEPS = "clamp([STEP_PERCENT], 0, 100)"
+STEPS_TXT = 'numberFormat("0", clamp([STEP_PERCENT], 0, 999))'
+PCT = 18                     # size of the percentages
+
+def pct_left(right, y, expr):
+    """Percentage ending at x = right. "%" is fixed text, since "%%" in a Template is undocumented."""
+    return (text(right - 17, y, 18, 22, TXT, PCT, FG, "%", "START")
+            + text(right - 18 - 40, y, 40, 22, TXT, PCT, FG, tpl("%s", expr), "END"))
+
+def pct_from(left, y, src, expr):
+    """Percentage starting at x = left: the position of "%" depends on the number of digits."""
+    v = lambda n: ('<Group name="G" x="0" y="0" width="64" height="22">' + text(0, 0, n + 6, 22, TXT, PCT, FG, tpl("%s", expr), "END")
+                   + text(n + 7, 0, 18, 22, TXT, PCT, FG, "%", "START") + "</Group>")
+    return cond(left - 6, y, 64, 22, [(f"{src} >= 100", v(27)), (f"{src} < 10", v(9))], v(18))
+
+def progress_row(y=317):
+    """Mirror-image row: icons in the middle, bars filling outwards, percentages at the ends.
+    Drawn before the bezel, whose mask hides whatever part of the sliding veils sticks out."""
+    return (image(203, y + 3, 18, "ic_steps", FG, 200) + dots10(108, y + 8, STEPS, True) + pct_left(103, y, STEPS_TXT)
+            + f'<Group name="G" x="228" y="{y}" width="168" height="22">' + launch("BATTERY_STATUS")
+            + image(0, 1, 20, "ic_battery", FG, 200) + dots10(24, 8, "[BATTERY_PERCENT]")
+            + pct_from(118, 0, "[BATTERY_PERCENT]", "[BATTERY_PERCENT]") + "</Group>")
 
 def metric(cx, y, label, body_expr, zero=None, target=None):
     w = 88
@@ -195,7 +206,7 @@ def ampm(color, x=203, y=232, w=44, size=17):
     return cond(x, y, w, 20, [("[AMPM_STATE] == 0", t("AM"))], t("PM"))
 
 def active():
-    o = [bezel(), f'<Group name="G" x="140" y="40" width="170" height="32">{launch("CALENDAR")}'
+    o = [progress_row(), bezel(), f'<Group name="G" x="140" y="40" width="170" height="32">{launch("CALENDAR")}'
          + re.sub(r'x="(\d+)" y="40"', lambda m: f'x="{int(m[1]) - 140}" y="0"', date(FG, 40)) + "</Group>"]
     o.append(big_minutes(FG, off=True))
     # the small clock always shows the other format; AM/PM follows whichever is the 12 h one
@@ -207,8 +218,6 @@ def active():
     o.append(metric(180, my, "KM", f'numberFormat("0.00", [STEP_COUNT] * {STRIDE_KM})'))
     o.append(metric(270, my, "KCAL", f'numberFormat("0", [STEP_COUNT] * {KCAL_STEP})'))
     o.append(metric(360, my, "BPM", "[HEART_RATE]", zero="[HEART_RATE] <= 0", target="HEALTH_HEART_RATE"))
-    o.append(steps_gauge(87, 320))
-    o.append(battery_gauge(216, 317))
     for cx, ic, tg in ((144, "ic_phone", "PHONE"), (198, "ic_message", "MESSAGE"),
                        (252, "ic_music", "MUSIC_PLAYER"), (306, "ic_settings", "SETTINGS")):
         o.append(shortcut(cx, 350, ic, tg))

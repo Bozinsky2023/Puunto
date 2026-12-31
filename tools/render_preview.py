@@ -13,6 +13,8 @@ RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src
 S = 3
 COMP = {"0": ("sun", "16:47"), "1": ("bell", "3")}
 
+CLIP = True        # whether shapes are cut at the edges of their part
+
 class R:
     def __init__(s, theme, ambient, data, now, h24=False, zone="OFF", main=0, minor=0, seconds=1):
         s.root = ET.parse(os.path.join(RES, "raw", "watchface.xml")).getroot()
@@ -90,7 +92,8 @@ class R:
                         d.arc((cx-r, cy-r, cx+r, cy+r), q("startAngle") - 90, q("endAngle") - 90, fill=s.col(st.get("color")), width=round(t))
                 elif sh.tag in ("Ellipse", "Rectangle"):
                     X, Y = (x + q("x")) * S, (y + q("y")) * S
-                    bx = (X, Y, min(X + q("width") * S, (x + w) * S) - 1, Y + q("height") * S - 1)
+                    x0, x1 = (max(X, x * S), min(X + q("width") * S, (x + w) * S)) if CLIP else (X, X + q("width") * S)
+                    bx = (x0, Y, x1 - 1, Y + q("height") * S - 1)
                     if bx[2] > bx[0]: (d.ellipse if sh.tag == "Ellipse" else d.rectangle)(bx, fill=s.col(fill.get("color")))
         elif el.tag == "PartText":
             t = el.find("Text"); f = t.find("Font"); tp = f.find("Template")

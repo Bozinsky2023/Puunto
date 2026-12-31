@@ -14,7 +14,7 @@ A dot-matrix digital watch face for smartwatches running **Wear OS 4 or later**.
 - **Bezel:** hour ticks with a triangle at 12; the thin ticks change colour as the seconds pass
 - **Date:** weekday, day and month
 - **Activity:** steps, km, kcal and heart rate
-- **10-dot bars:** step goal on the left, battery on the right with the charge percentage beside it
+- **Steps and battery:** icons in the middle, two 10-dot bars that fill outwards, and percentages at the ends. Once the step goal is passed, the percentage keeps going beyond 100%
 - **Two widgets** (complications) at the top, chosen from those on your watch
 - **Always-on display:** a reduced version with time and date
 
@@ -68,7 +68,7 @@ The pictures are generated from the watch face file with sample data. Widget ico
 
 You need a computer with [ADB](https://developer.android.com/tools/adb), and the watch and computer on the same Wi-Fi network.
 
-1. Download `Puunto-1.0.13.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
+1. Download `Puunto-1.0.14.apk` from the [releases page](https://github.com/Bozinsky2023/Puunto/releases/latest).
 2. On the watch, open the device information in Settings and tap the build number 7 times. **Developer options** appears.
 3. In Developer options turn on **ADB debugging** and **Wireless debugging**, then choose to pair a new device.
 4. On the computer, using the address and code shown on the watch:
@@ -76,7 +76,7 @@ You need a computer with [ADB](https://developer.android.com/tools/adb), and the
    ```
    adb pair IP:PAIRING_PORT
    adb connect IP:PORT
-   adb install -r Puunto-1.0.13.apk
+   adb install -r Puunto-1.0.14.apk
    ```
 
 5. Press and hold the current watch face, scroll until you can add a new one, and pick **Puunto**.

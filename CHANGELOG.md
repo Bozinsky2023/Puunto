@@ -1,5 +1,9 @@
 # Novità / Changelog
 
+## 1.0.14
+- 🇮🇹 Percentuale dell'obiettivo passi e nuova riga simmetrica: icone al centro, barre che si riempiono verso l'esterno, percentuali ai lati.
+- 🇬🇧 Step goal percentage and a new symmetrical row: icons in the middle, bars filling outwards, percentages at the ends.
+
 ## 1.0.13
 - 🇮🇹 Simbolo della batteria al centro tra le due barre e percentuale di carica a destra.
 - 🇬🇧 Battery icon centred between the two bars, with the charge percentage on the right.
